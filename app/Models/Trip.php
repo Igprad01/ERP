@@ -58,4 +58,9 @@ class Trip extends Model
     {
         return self::find($id)->delete();
     }
+
+    public static function edit(array $data, string $id)
+    {
+        return self::where('id', $id)->update($data);
+    }
 }

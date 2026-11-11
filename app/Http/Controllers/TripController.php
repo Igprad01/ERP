@@ -27,7 +27,7 @@ class TripController extends Controller
     {
         $categories = Category::all();
 
-        return view('Transaksi.Trip.tambah', compact('categories', 'status'));
+        return view('Transaksi.Trip.tambah', compact('categories'));
     }
 
     public function store(TripRequest $request)
@@ -35,8 +35,6 @@ class TripController extends Controller
         Trip::add($request->validated());
         return redirect()->route('trip')->with('success', 'Trip berhasil ditambahkan');
     }
-
-    public function show($id) {}
 
     public function edit($id)
     {
