@@ -27,6 +27,14 @@
                     {{ $trip->lokasi ?? '-' }}
                 </div>
             </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-400">Estimasi
+                    Anggaran</label>
+                <div
+                    class="h-[52px] flex items-center w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm font-medium text-gray-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    {{ $trip->estimasi_anggaran !== null ? number_format($trip->estimasi_anggaran, 2, '.', ',') : '-' }}
+                </div>
+            </div>
         </div>
     </x-card-table>
 
@@ -35,7 +43,8 @@
             @csrf
             <input type="hidden" name="trip_id" value="{{ $trip->id }}">
             @if ($errors->any())
-                <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                <div
+                    class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
                     <ul class="list-disc space-y-1 pl-4">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -82,7 +91,8 @@
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
                                 <td class="px-4 py-2">
-                                    <input type="text" name="nama_aktivitas[]" value="{{ $activity->nama_aktivitas }}"
+                                    <input type="text" name="nama_aktivitas[]"
+                                        value="{{ $activity->nama_aktivitas }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
                                 <td class="px-4 py-2">
@@ -90,7 +100,8 @@
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                         <option value="">— Pilih —</option>
                                         @foreach ($prioritas as $p)
-                                            <option value="{{ $p }}" @selected($p === $activity->prioritas)>{{ $p }}
+                                            <option value="{{ $p }}" @selected($p === $activity->prioritas)>
+                                                {{ $p }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -99,7 +110,8 @@
                                     <select name="status[]"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                         @foreach ($status as $s)
-                                            <option value="{{ $s }}" @selected($s === $activity->status)>{{ $s }}
+                                            <option value="{{ $s }}" @selected($s === $activity->status)>
+                                                {{ $s }}
                                             </option>
                                         @endforeach
                                     </select>
