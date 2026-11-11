@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Trip;
 use App\Models\activities;
+use App\Enums\Enums\Prioritas;
+use App\Enums\Enums\Status;
 
 class ActivitiesController extends Controller
 {
@@ -18,9 +20,11 @@ class ActivitiesController extends Controller
      */
     public function create(string $trip_id)
     {
-        $trip = activities::DetailView($trip_id);
+        $trip      = activities::DetailView($trip_id);
+        $prioritas = Prioritas::prioritas();
+        $status    = Status::status();
 
-        return view('Transaksi.Daily_activity.tambah', compact('trip'));
+        return view('Transaksi.Daily_activity.tambah', compact('trip', 'prioritas', 'status'));
     }
 
     /**
