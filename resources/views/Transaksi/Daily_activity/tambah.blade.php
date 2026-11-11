@@ -31,8 +31,92 @@
     </x-card-table>
 
     <x-card-table class="mt-6">
-        <div>
-            <h3 class="text-base font-bold text-gray-900 dark:text-white">test</h3>
-        </div>
+        <form action="{{ route('daily_activity.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="trip_id" value="{{ $trip->id }}">
+
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Aktivitas Harian</h3>
+                <button type="button" id="btn-tambah-baris"
+                    class="flex items-center gap-1 rounded-lg border border-brand-500 px-3 py-1.5 text-xs font-medium text-brand-500 hover:bg-brand-50 dark:hover:bg-slate-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Baris
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                        <tr>
+                            <th class="px-4 py-3 w-8">No</th>
+                            <th class="px-4 py-3">Tanggal</th>
+                            <th class="px-4 py-3">Nama Aktivitas</th>
+                            <th class="px-4 py-3">Prioritas</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Catatan</th>
+                            <th class="px-4 py-3 w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-rows" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <tr class="activity-row">
+                            <td class="px-4 py-2 text-center text-xs text-gray-400 row-num">1</td>
+                            <td class="px-4 py-2">
+                                <input type="time" name="waktu[]" value="{{ now()->format('H:i') }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                            </td>
+                            <td class="px-4 py-2">
+                                <input type="text" name="nama_aktivitas[]" placeholder="Nama aktivitas..."
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                            </td>
+                            <td class="px-4 py-2">
+                                <select name="prioritas[]"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                    <option value="">— Pilih —</option>
+                                    @foreach ($prioritas as $p)
+                                        <option value="{{ $p }}">{{ $p }}</option>
+                                    @endforeach
+                                </select>
+                            </td>
+                            <td class="px-4 py-2">
+                                <select name="status[]"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                    <option value="">— Pilih —</option>
+                                    @foreach ($status as $s)
+                                        <option value="{{ $s }}">{{ $s }}</option>
+                                    @endforeach
+                                </select>
+                            </td>
+                            <td class="px-4 py-2">
+                                <input type="text" name="catatan[]" placeholder="Catatan..."
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                            </td>
+                            <td class="px-4 py-2 text-center">
+                                <button type="button" class="btn-hapus-baris hidden text-red-400 hover:text-red-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex justify-end">
+                <button type="submit"
+                    class="rounded-xl bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">
+                    Simpan Aktivitas
+                </button>
+            </div>
+        </form>
+        @vite('resources/js/aktivitas.js')
     </x-card-table>
 </x-layouts::tailadmin>
+
+
+{{-- besok dikembangkan lagi mulai dari jam, kemudian status otomatis dari trip --}}
