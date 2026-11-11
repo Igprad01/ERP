@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Enums\Status;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
 
@@ -27,6 +28,11 @@ class Trip extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(activities::class, 'trip_id')->orderBy('id');
     }
 
     public static function add(array $array)

@@ -34,7 +34,7 @@
                                     <a href="{{ route('daily_activity.create', $item->id) }}"
                                         class="text-blue-500 hover:text-blue-600 p-1"><x-heroicon-o-document-text
                                             class="h-4 w-4" /></a>
-                                    <a href="{{ route('trip.index') }} "
+                                    <a href="{{ route('trip.edit', $item->id) }}"
                                         class="text-amber-500 hover:text-amber-600 p-1">
                                         <x-heroicon-o-pencil-square class="h-4 w-4" /></a>
                                     <form action="{{ route('trip.destroy', $item->id) }}" method="POST"

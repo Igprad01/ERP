@@ -9,6 +9,7 @@ class activities extends Model
 {
     protected $fillable = [
         'trip_id',
+        'tanggal',
         'waktu',
         'nama_aktivitas',
         'prioritas',
@@ -37,6 +38,7 @@ class activities extends Model
 
             $attributes = [
                 'trip_id'        => $data['trip_id'],
+                'tanggal'        => $data['tanggal'][$i],
                 'waktu'          => $data['waktu'][$i],
                 'nama_aktivitas' => $nama,
                 'prioritas'      => $data['prioritas'][$i],

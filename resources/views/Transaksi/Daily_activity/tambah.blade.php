@@ -70,6 +70,7 @@
                     <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                         <tr>
                             <th class="px-4 py-3 w-8">No</th>
+                            <th class="px-4 py-3">Tanggal</th>
                             <th class="px-4 py-3">Jam</th>
                             <th class="px-4 py-3">Nama Aktivitas</th>
                             <th class="px-4 py-3">Prioritas</th>
@@ -84,6 +85,12 @@
                                 <td class="px-4 py-2 text-center text-xs text-gray-400">
                                     <span class="row-num">{{ $loop->iteration }}</span>
                                     <input type="hidden" name="id[]" value="{{ $activity->id }}">
+                                </td>
+                                <td class="px-4 py-2">
+                                    <input type="date" name="tanggal[]"
+                                        value="{{ $activity->tanggal ?? $trip->tanggal_mulai }}"
+                                        min="{{ $trip->tanggal_mulai }}" max="{{ $trip->tanggal_akhir }}"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
                                 <td class="px-4 py-2">
                                     <input type="time" name="waktu[]"
@@ -127,6 +134,11 @@
                 </table>
             </div>
 
+            @php
+                $today = now()->toDateString();
+                $defaultTanggal = $today < $trip->tanggal_mulai ? $trip->tanggal_mulai : ($today > $trip->tanggal_akhir ? $trip->tanggal_akhir : $today);
+            @endphp
+
             <template id="activity-template">
                 <table>
                     <tbody>
@@ -134,6 +146,11 @@
                             <td class="px-4 py-2 text-center text-xs text-gray-400">
                                 <span class="row-num"></span>
                                 <input type="hidden" name="id[]" value="">
+                            </td>
+                            <td class="px-4 py-2">
+                                <input type="date" name="tanggal[]" value="{{ $defaultTanggal }}"
+                                    min="{{ $trip->tanggal_mulai }}" max="{{ $trip->tanggal_akhir }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
                             <td class="px-4 py-2">
                                 <input type="time" name="waktu[]" value="{{ now()->format('H:i') }}"

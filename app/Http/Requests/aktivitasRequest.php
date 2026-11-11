@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Trip;
 
 class aktivitasRequest extends FormRequest
 {
@@ -13,9 +14,15 @@ class aktivitasRequest extends FormRequest
 
     public function rules(): array
     {
+        $trip = Trip::find($this->input('trip_id'));
+        $rentang_tanggal = $trip
+            ? ['after_or_equal:' . $trip->tanggal_mulai, 'before_or_equal:' . $trip->tanggal_akhir]
+            : [];
+
         return [
             'trip_id'          => 'required|exists:table_trip,id',
             'id.*'             => 'nullable|integer',
+            'tanggal.*'        => array_merge(['required', 'date'], $rentang_tanggal),
             'waktu.*'          => 'required|date_format:H:i',
             'nama_aktivitas.*' => 'nullable|string|max:255',
             'prioritas.*'      => 'nullable|in:Urgensi,Normal,Santai',
@@ -29,6 +36,10 @@ class aktivitasRequest extends FormRequest
         return [
             'trip_id.required'          => 'Trip wajib dipilih',
             'trip_id.exists'            => 'Trip tidak valid',
+            'tanggal.*.required'        => 'Tanggal wajib diisi',
+            'tanggal.*.date'            => 'Format tanggal tidak valid',
+            'tanggal.*.after_or_equal'  => 'Tanggal tidak boleh sebelum tanggal mulai trip',
+            'tanggal.*.before_or_equal' => 'Tanggal tidak boleh melewati tanggal akhir trip',
             'waktu.*.required'          => 'Jam wajib diisi',
             'waktu.*.date_format'       => 'Format jam tidak valid',
             'nama_aktivitas.*.required' => 'Nama aktivitas wajib diisi',

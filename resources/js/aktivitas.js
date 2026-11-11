@@ -12,6 +12,19 @@
         );
     }
 
+    function defaultTanggal(input) {
+        const date = new Date();
+        const iso =
+            date.getFullYear() +
+            "-" +
+            String(date.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(date.getDate()).padStart(2, "0");
+        if (input.min && iso < input.min) return input.min;
+        if (input.max && iso > input.max) return input.max;
+        return iso;
+    }
+
     function updateRowNumbers() {
         const rows = tbody.querySelectorAll(".activity-row");
         rows.forEach((row, i) => {
@@ -58,6 +71,8 @@
         row.querySelectorAll("select").forEach((el) => (el.selectedIndex = 0));
         const statusSelect = row.querySelector('select[name="status[]"]');
         if (statusSelect) statusSelect.value = statusSelect.dataset.default;
+        const dateInput = row.querySelector('input[name="tanggal[]"]');
+        if (dateInput) dateInput.value = defaultTanggal(dateInput);
         tbody.appendChild(row);
         attachWaktuRealtime(row);
         attachHapus(row);
