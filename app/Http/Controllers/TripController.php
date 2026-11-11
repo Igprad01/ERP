@@ -27,8 +27,6 @@ class TripController extends Controller
     {
         $categories = Category::all();
 
-        $status = Trip::getstatus();
-
         return view('Transaksi.Trip.tambah', compact('categories', 'status'));
     }
 

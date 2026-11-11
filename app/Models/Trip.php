@@ -48,11 +48,6 @@ class Trip extends Model
         return self::with('category')->oldest()->paginate(10);
     }
 
-    public static function getstatus()
-    {
-        return Status::status();
-    }
-
     public static function remove(string $id)
     {
         return self::find($id)->delete();
