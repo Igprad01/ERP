@@ -1,7 +1,7 @@
 (function () {
     const tbody = document.getElementById("activity-rows");
     const btnTambah = document.getElementById("btn-tambah-baris");
-    const templateRow = tbody.querySelector(".activity-row");
+    const template = document.getElementById("activity-template");
 
     function waktu() {
         const time = new Date();
@@ -16,23 +16,20 @@
         const rows = tbody.querySelectorAll(".activity-row");
         rows.forEach((row, i) => {
             row.querySelector(".row-num").textContent = i + 1;
-            row.querySelector(".btn-hapus-baris").classList.toggle(
-                "hidden",
-                rows.length === 1,
-            );
+            const btn = row.querySelector(".btn-hapus-baris");
+            if (btn) btn.classList.toggle("hidden", rows.length === 1);
         });
     }
 
     function attachHapus(row) {
-        row.querySelector(".btn-hapus-baris").addEventListener(
-            "click",
-            function () {
-                if (tbody.querySelectorAll(".activity-row").length > 1) {
-                    row.remove();
-                    updateRowNumbers();
-                }
-            },
-        );
+        const btn = row.querySelector(".btn-hapus-baris");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+            if (tbody.querySelectorAll(".activity-row").length > 1) {
+                row.remove();
+                updateRowNumbers();
+            }
+        });
     }
 
     function attachWaktuRealtime(row) {
@@ -52,21 +49,23 @@
         });
     }, 1000);
 
-    btnTambah.addEventListener("click", function () {
-        const clone = templateRow.cloneNode(true);
-        clone.querySelectorAll("input").forEach((el) => (el.value = ""));
-        clone
-            .querySelectorAll("select")
-            .forEach((el) => (el.selectedIndex = 0));
-        const statusSelect = clone.querySelector('select[name="status[]"]');
-        if (statusSelect) statusSelect.value = statusSelect.dataset.default;
-        tbody.appendChild(clone);
-        attachWaktuRealtime(clone);
-        updateRowNumbers();
-        attachHapus(clone);
-    });
+    function addRow() {
+        const row = template.content
+            .querySelector(".activity-row")
+            .cloneNode(true);
 
-    attachWaktuRealtime(templateRow);
-    attachHapus(templateRow);
+        row.querySelectorAll("input").forEach((el) => (el.value = ""));
+        row.querySelectorAll("select").forEach((el) => (el.selectedIndex = 0));
+        const statusSelect = row.querySelector('select[name="status[]"]');
+        if (statusSelect) statusSelect.value = statusSelect.dataset.default;
+        tbody.appendChild(row);
+        attachWaktuRealtime(row);
+        attachHapus(row);
+        updateRowNumbers();
+    }
+
+    btnTambah.addEventListener("click", addRow);
+
     updateRowNumbers();
+    if (!tbody.querySelector(".activity-row")) addRow();
 })();

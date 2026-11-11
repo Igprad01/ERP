@@ -34,6 +34,15 @@
         <form action="{{ route('daily_activity.store') }}" method="POST">
             @csrf
             <input type="hidden" name="trip_id" value="{{ $trip->id }}">
+            @if ($errors->any())
+                <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                    <ul class="list-disc space-y-1 pl-4">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <div class="mb-4 flex items-center justify-between">
                 <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Aktivitas Harian</h3>
@@ -52,7 +61,7 @@
                     <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                         <tr>
                             <th class="px-4 py-3 w-8">No</th>
-                            <th class="px-4 py-3">Tanggal</th>
+                            <th class="px-4 py-3">Jam</th>
                             <th class="px-4 py-3">Nama Aktivitas</th>
                             <th class="px-4 py-3">Prioritas</th>
                             <th class="px-4 py-3">Status</th>
@@ -61,8 +70,59 @@
                         </tr>
                     </thead>
                     <tbody id="activity-rows" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        @foreach ($activities as $activity)
+                            <tr class="activity-row">
+                                <td class="px-4 py-2 text-center text-xs text-gray-400">
+                                    <span class="row-num">{{ $loop->iteration }}</span>
+                                    <input type="hidden" name="id[]" value="{{ $activity->id }}">
+                                </td>
+                                <td class="px-4 py-2">
+                                    <input type="time" name="waktu[]"
+                                        value="{{ \Carbon\Carbon::parse($activity->waktu)->format('H:i') }}"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                </td>
+                                <td class="px-4 py-2">
+                                    <input type="text" name="nama_aktivitas[]" value="{{ $activity->nama_aktivitas }}"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                </td>
+                                <td class="px-4 py-2">
+                                    <select name="prioritas[]"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                        <option value="">— Pilih —</option>
+                                        @foreach ($prioritas as $p)
+                                            <option value="{{ $p }}" @selected($p === $activity->prioritas)>{{ $p }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                                <td class="px-4 py-2">
+                                    <select name="status[]"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                        @foreach ($status as $s)
+                                            <option value="{{ $s }}" @selected($s === $activity->status)>{{ $s }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                                <td class="px-4 py-2">
+                                    <input type="text" name="catatan[]" value="{{ $activity->catatan }}"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                </td>
+                                <td class="px-4 py-2 text-center"></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <template id="activity-template">
+                <table>
+                    <tbody>
                         <tr class="activity-row">
-                            <td class="px-4 py-2 text-center text-xs text-gray-400 row-num">1</td>
+                            <td class="px-4 py-2 text-center text-xs text-gray-400">
+                                <span class="row-num"></span>
+                                <input type="hidden" name="id[]" value="">
+                            </td>
                             <td class="px-4 py-2">
                                 <input type="time" name="waktu[]" value="{{ now()->format('H:i') }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
@@ -105,7 +165,7 @@
                         </tr>
                     </tbody>
                 </table>
-            </div>
+            </template>
 
             <div class="mt-4 flex justify-end">
                 <button type="submit"
