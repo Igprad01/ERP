@@ -81,11 +81,11 @@
                                 </select>
                             </td>
                             <td class="px-4 py-2">
-                                <select name="status[]"
+                                <select name="status[]" data-default="{{ $trip->status }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                                    <option value="">— Pilih —</option>
                                     @foreach ($status as $s)
-                                        <option value="{{ $s }}">{{ $s }}</option>
+                                        <option value="{{ $s }}"
+                                            {{ $s == $trip->status ? 'selected' : '' }}>{{ $s }}</option>
                                     @endforeach
                                 </select>
                             </td>

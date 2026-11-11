@@ -3,6 +3,15 @@
     const btnTambah = document.getElementById("btn-tambah-baris");
     const templateRow = tbody.querySelector(".activity-row");
 
+    function waktu() {
+        const time = new Date();
+        return (
+            String(time.getHours()).padStart(2, "0") +
+            ":" +
+            String(time.getMinutes()).padStart(2, "0")
+        );
+    }
+
     function updateRowNumbers() {
         const rows = tbody.querySelectorAll(".activity-row");
         rows.forEach((row, i) => {
@@ -26,20 +35,38 @@
         );
     }
 
+    function attachWaktuRealtime(row) {
+        const input = row.querySelector('input[type="time"]');
+        input.value = waktu();
+        input.dataset.realtime = "1";
+        input.addEventListener("input", function () {
+            input.dataset.realtime = "0";
+        });
+    }
+
+    setInterval(function () {
+        tbody.querySelectorAll('input[type="time"]').forEach(function (input) {
+            if (input.dataset.realtime === "1") {
+                input.value = waktu();
+            }
+        });
+    }, 1000);
+
     btnTambah.addEventListener("click", function () {
         const clone = templateRow.cloneNode(true);
         clone.querySelectorAll("input").forEach((el) => (el.value = ""));
-        clone.querySelector('input[type="time"]').value = new Date()
-            .toTimeString()
-            .slice(0, 5);
         clone
             .querySelectorAll("select")
             .forEach((el) => (el.selectedIndex = 0));
+        const statusSelect = clone.querySelector('select[name="status[]"]');
+        if (statusSelect) statusSelect.value = statusSelect.dataset.default;
         tbody.appendChild(clone);
+        attachWaktuRealtime(clone);
         updateRowNumbers();
         attachHapus(clone);
     });
 
+    attachWaktuRealtime(templateRow);
     attachHapus(templateRow);
     updateRowNumbers();
 })();
