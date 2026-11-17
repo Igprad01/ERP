@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Enums\SharedEnum;
 
 class Budget extends Model
 {
@@ -23,7 +24,7 @@ class Budget extends Model
     ];
 
     protected $casts = [
-        'periode' => 'App\Enums\SharedEnum',
+        'periode' => SharedEnum::class,
         'amount' => 'decimal:2',
         'tanggal_mulai' => 'date',
         'tanggal_akhir' => 'date',

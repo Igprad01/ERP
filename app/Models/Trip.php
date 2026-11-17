@@ -23,6 +23,15 @@ class Trip extends Model
         'estimasi_anggaran',
     ];
 
+    // fungsi casts disini untuk mengkonversi string => ke hasil yang sudah di sesuaikan
+    public $casts = [
+        'tanggal_mulai' => 'date',
+        'tanggal_akhir' => 'date',
+        'estimasi_anggaran' => 'decimal:2',
+        'orang' => 'array',
+        'status' => Status::class
+    ];
+
     protected $table = 'table_trip';
 
     public function category(): BelongsTo

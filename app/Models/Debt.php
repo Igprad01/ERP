@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Enums\DebtType;
+use App\Enums\goalStatus_finansial;
 
 class Debt extends Model
 {
@@ -25,8 +27,8 @@ class Debt extends Model
     ];
 
     protected $casts = [
-        'type' => 'App\Enums\DebtType',
-        'status' => 'App\Enums\goalStatus_finansial',
+        'type' => DebtType::class,
+        'status' => goalStatus_finansial::class,
         'total_amount' => 'decimal:2',
         'sisa_amount' => 'decimal:2',
         'tanggal' => 'date',

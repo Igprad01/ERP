@@ -3,14 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use Override;
-use App\Http\Requests\categoryRequest;
 
 class category extends Model
 {
     protected $fillable = [
         'nama',
+        'type',
         'warna',
         'deskripsi',
     ];

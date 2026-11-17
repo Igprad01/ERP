@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Enums\AccountType_financial;
 
 class Account extends Model
 {
@@ -23,15 +23,10 @@ class Account extends Model
     ];
 
     protected $casts = [
-        'type' => 'App\Enums\AccountType_financial',
+        'type' => AccountType_financial::class,
         'saldo_awal' => 'decimal:2',
         'saldo' => 'decimal:2',
         'limit_kredit' => 'decimal:2',
         'is_active' => 'boolean',
     ];
-
-    public function finances(): BelongsTo
-    {
-        return $this->belongsTo(Finansial::class, 'account_id');
-    }
 }
