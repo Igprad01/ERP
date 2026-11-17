@@ -91,23 +91,20 @@ class Finansial extends Model
     public static function view(array $filter, int $userId)
     {
         return static::filtered($filter, $userId)
-            ->with('category')
+            ->with('category:id,nama')
             ->latest('transaksi_date')
-            ->latest()
+            ->latest('id')
             ->paginate(10)
             ->withQueryString();
     }
 
     public static function summary(array $filter, int $userId): array
     {
-        $row = static::filtered($filter, $userId)
-            ->where('status', 'Done')
-            ->selectRaw("COALESCE(SUM(CASE WHEN transaksi_type = 'income' THEN total_cost END), 0) as income")
-            ->selectRaw("COALESCE(SUM(CASE WHEN transaksi_type = 'expense' THEN total_cost END), 0) as expense")
-            ->first();
 
-        $income = (float) $row->income;
-        $expense = (float) $row->expense;
+        $base = static::filtered($filter, $userId)->where('status', Status::Done->value);
+        $income = (string) (clone $base)->where('transaksi_type', TransaksiType::INCOME->value)->sum('total_cost');
+        $expense = (string) (clone $base)->where('transaksi_type', TransaksiType::EXPENSE->value)->sum('total_cost');
+
 
         return [
             'income' => $income,
@@ -118,13 +115,14 @@ class Finansial extends Model
 
     public static function add(array $array, int $userId)
     {
-        return DB::transaction(function () use ($array, $userId) {
+        return DB::transaction(function () use ($array, $userId): self {
             $finansial = self::create(array_merge($array, ['user_id' => $userId]));
             $finansial->applySaldo(1);
 
             return $finansial;
         });
     }
+
 
     public static function edit(array $array, string $id, int $userId)
     {
@@ -150,7 +148,7 @@ class Finansial extends Model
     public static function formData(): array
     {
         return [
-            'categories' => Category::orderBy('nama')->get(),
+            'categories' => Category::orderBy('nama')->paginate(10),
         ];
     }
 
