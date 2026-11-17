@@ -24,6 +24,7 @@ class categoryRequest extends FormRequest
     {
         return [
             'nama' => 'required',
+            'type' => 'required|in:income,expense',
             'warna' => 'required',
             'deskripsi' => 'required',
         ];
@@ -33,6 +34,7 @@ class categoryRequest extends FormRequest
     {
         return [
             'nama.required' => 'Nama wajib diisi',
+            'type.required' => 'Tipe kategori wajib dipilih',
             'warna.required' => 'Warna wajib diisi',
             'deskripsi.required' => 'Deskripsi wajib diisi',
         ];
