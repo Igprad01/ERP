@@ -92,7 +92,7 @@ class FinansialController extends Controller
                 ->with('warning', 'Saldo awal sudah diatur.');
         }
 
-        return view('Transaksi.Keuangan.saldo');
+        return redirect()->route('finansial')->with('open_saldo_modal', true);
     }
 
     public function saldoStore(Request $request)
@@ -103,6 +103,10 @@ class FinansialController extends Controller
             return redirect()->route('finansial')
                 ->with('warning', 'Saldo awal sudah diatur.');
         }
+
+        $request->merge([
+            'saldo_awal' => str_replace(',', '', (string) $request->input('saldo_awal')),
+        ]);
 
         $data = $request->validate([
             'saldo_awal' => ['required', 'numeric'],
