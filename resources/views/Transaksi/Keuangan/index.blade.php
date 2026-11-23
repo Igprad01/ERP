@@ -1,165 +1,188 @@
 <x-layouts::tailadmin title="Keuangan">
-    <x-card-table>
-        <div class="mb-6 flex items-center justify-between">
-            <h1 class="text-xl font-bold text-gray-800 dark:text-white">Keuangan</h1>
-            <a href="{{ route('finansial.create') }}"
-                class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 cursor-pointer shadow-sm transition">
-                Tambah Transaksi
-            </a>
+    <x-card-table
+        x-data="{
+            openSaldo() {
+                this.$refs.saldoDialog.showModal();
+            },
+        }">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Keuangan</h1>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $user->name }} &mdash; catatan pemasukan
+                    dan pengeluaran.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" @click="openSaldo()"
+                    class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
+                    {{ $user->saldo_awal === null ? 'Atur Saldo Awal' : 'Edit Saldo Awal' }}
+                </button>
+                <a href="{{ route('finansial.create') }}"
+                    class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">
+                    Tambah Transaksi
+                </a>
+            </div>
         </div>
 
-        {{-- Filter --}}
-        <<<<<<< HEAD <form method="GET" action="{{ route('finansial') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        @if ($user->saldo_awal === null)
+            <div
+                class="mb-6 rounded-xl border border-dashed border-gray-300 p-6 text-center flex justify-between dark:border-gray-700">
+                <p class="text-sm flex-none mt-4 font-bold text-gray-500 dark:text-gray-400">Saldo awal belum diatur.
+                    Isi dulu
+                    sebelum
+                    mencatat
+                    transaksi.</p>
+                <button type="button" @click="openSaldo()"
+                    class="inline-flex rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
+                    Isi Saldo Awal
+                </button>
+            </div>
+        @else
+            <div
+                class="mb-6 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
+                <p class="text-xs uppercase text-brand-600 dark:text-brand-400">Saldo Saat Ini</p>
+                <p class="mt-2 text-2xl font-bold text-brand-700 dark:text-brand-300">Rp
+                    {{ number_format($user->saldo, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-brand-600 dark:text-brand-400">Saldo awal: Rp
+                    {{ number_format($user->saldo_awal, 0, ',', '.') }}</p>
+            </div>
+        @endif
+
+        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pemasukan</p>
+                <p class="mt-2 text-lg font-bold text-green-600 dark:text-green-400">Rp
+                    {{ number_format($summary['income'], 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pengeluaran</p>
+                <p class="mt-2 text-lg font-bold text-red-600 dark:text-red-400">Rp
+                    {{ number_format($summary['expense'], 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Selisih</p>
+                <p class="mt-2 text-lg font-bold text-gray-900 dark:text-white">Rp
+                    {{ number_format($summary['balance'], 0, ',', '.') }}</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ route('finansial') }}" class="mb-6 flex flex-wrap items-end gap-3">
             <div>
                 <label for="transaksi_type"
-                    class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tipe</label>
+                    class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Tipe</label>
                 <select name="transaksi_type" id="transaksi_type"
-                    class="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition">
+                    class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                     <option value="">Semua</option>
                     <option value="income" {{ request('transaksi_type') === 'income' ? 'selected' : '' }}>Pemasukan
                     </option>
                     <option value="expense" {{ request('transaksi_type') === 'expense' ? 'selected' : '' }}>Pengeluaran
                     </option>
-                    <option value="transfer" {{ request('transaksi_type') === 'transfer' ? 'selected' : '' }}>Transfer
-                    </option>
                 </select>
             </div>
             <div>
                 <label for="bulan"
-                    class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Bulan</label>
+                    class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Bulan</label>
                 <select name="bulan" id="bulan"
-                    class="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition">
+                    class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                     <option value="">Semua</option>
                     @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $i => $nama)
                         <option value="{{ $i + 1 }}" {{ request('bulan') == $i + 1 ? 'selected' : '' }}>
                             {{ $nama }}</option>
-                        =======
-                        <form method="GET" action="{{ route('finansial') }}"
-                            class="mb-6 flex flex-wrap items-end gap-3">
-                            <div>
-                                <label for="transaksi_type"
-                                    class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tipe</label>
-                                <select name="transaksi_type" id="transaksi_type"
-                                    class="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition">
-                                    <option value="">Semua</option>
-                                    <option value="income"
-                                        {{ request('transaksi_type') === 'income' ? 'selected' : '' }}>Pemasukan
-                                    </option>
-                                    <option value="expense"
-                                        {{ request('transaksi_type') === 'expense' ? 'selected' : '' }}>Pengeluaran
-                                    </option>
-                                    <option value="transfer"
-                                        {{ request('transaksi_type') === 'transfer' ? 'selected' : '' }}>Transfer
-                                    </option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="bulan"
-                                    class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Bulan</label>
-                                <select name="bulan" id="bulan"
-                                    class="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition">
-                                    <option value="">Semua</option>
-                                    @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $i => $nama)
-                                        <option value="{{ $i + 1 }}"
-                                            {{ request('bulan') == $i + 1 ? 'selected' : '' }}>{{ $nama }}
-                                        </option>
-                                        >>>>>>> 6020bdd0bb3ef6884c0ccb1c8708d404e9e430da
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label for="tahun"
-                                    class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tahun</label>
-                                <select name="tahun" id="tahun"
-                                    class="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition">
-                                    @for ($y = now()->year; $y >= now()->year - 5; $y--)
-                                        <option value="{{ $y }}"
-                                            {{ request('tahun') == $y ? 'selected' : '' }}>
-                                            {{ $y }}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                            <button type="submit"
-                                class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 cursor-pointer shadow-sm transition">
-                                Filter
-                            </button>
-                            <a href="{{ route('finansial') }}"
-                                class="px-3 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
-                                Reset
-                            </a>
-                        </form>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="tahun"
+                    class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Tahun</label>
+                <select name="tahun" id="tahun"
+                    class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+                    @for ($y = now()->year; $y >= now()->year - 5; $y--)
+                        <option value="{{ $y }}" {{ request('tahun') == $y ? 'selected' : '' }}>
+                            {{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
+            <button type="submit"
+                class="cursor-pointer rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">
+                Filter
+            </button>
+            <a href="{{ route('finansial') }}"
+                class="px-3 py-2 text-sm font-medium text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+                Reset
+            </a>
+        </form>
 
-                        {{-- Tabel --}}
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
-                                <thead
-                                    class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                                    <tr>
-                                        <th class="px-4 py-3">No</th>
-                                        <th class="px-4 py-3">Tanggal</th>
-                                        <th class="px-4 py-3">Ref</th>
-                                        <th class="px-4 py-3">Tipe</th>
-                                        <th class="px-4 py-3">Kategori</th>
-                                        <th class="px-4 py-3">Akun</th>
-                                        <th class="px-4 py-3">Trip</th>
-                                        <th class="px-4 py-3 text-right">Nominal</th>
-                                        <th class="px-4 py-3">Status</th>
-                                        <th class="px-4 py-3">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                    @forelse ($finansials as $item)
-                                        <tr>
-                                            <td class="px-4 py-3">{{ $loop->iteration }}</td>
-                                            <td class="px-4 py-3">{{ $item->transaksi_date?->format('d M Y') ?? '-' }}
-                                            </td>
-                                            <td class="px-4 py-3">{{ $item->reference_number }}</td>
-                                            <td class="px-4 py-3">
-                                                <span
-                                                    @class([
-                                                        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-                                                        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' =>
-                                                            $item->transaksi_type?->value === 'income',
-                                                        'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' =>
-                                                            $item->transaksi_type?->value === 'expense',
-                                                        'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' =>
-                                                            $item->transaksi_type?->value === 'transfer',
-                                                    ])>{{ $item->transaksi_type?->label() ?? '-' }}</span>
-                                            </td>
-                                            <td class="px-4 py-3">{{ $item->category?->nama ?? '-' }}</td>
-                                            <td class="px-4 py-3">{{ $item->account?->nama ?? '-' }}</td>
-                                            <td class="px-4 py-3">{{ $item->trip?->aktivitas ?? '-' }}</td>
-                                            <td class="px-4 py-3 text-right">Rp
-                                                {{ number_format($item->total_cost, 0, ',', '.') }}
-                                            </td>
-                                            <td class="px-4 py-3">{{ $item->status?->value ?? '-' }}</td>
-                                            <td class="px-4 py-3">
-                                                <div class="flex items-center gap-2">
-                                                    <a href="{{ route('finansial.edit', $item->id) }}"
-                                                        class="text-brand-500 hover:underline text-sm">Edit</a>
-                                                    <form action="{{ route('finansial.destroy', $item->id) }}"
-                                                        method="POST"
-                                                        onsubmit="return confirm('Hapus transaksi ini?')">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit"
-                                                            class="cursor-pointer text-red-500 hover:underline text-sm">Hapus</button>
-                                                    </form>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="10" class="px-4 py-8 text-center text-gray-400">Belum ada
-                                                data transaksi</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                    <tr>
+                        <th class="px-4 py-3">No</th>
+                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Ref</th>
+                        <th class="px-4 py-3">Tipe</th>
+                        <th class="px-4 py-3">Kategori</th>
+                        <th class="px-4 py-3 text-right">Nominal</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    @forelse ($finansials as $item)
+                        <tr>
+                            <td class="px-4 py-3">{{ $loop->iteration }}</td>
+                            <td class="px-4 py-3">{{ $item->transaksi_date?->format('d M Y') ?? '-' }}</td>
+                            <td class="px-4 py-3">{{ $item->reference_number }}</td>
+                            <td class="px-4 py-3">
+                                <span @class([
+                                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                    'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' =>
+                                        $item->transaksi_type?->value === 'income',
+                                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' =>
+                                        $item->transaksi_type?->value === 'expense',
+                                ])>{{ $item->transaksi_type?->label() ?? '-' }}</span>
+                            </td>
+                            <td class="px-4 py-3">{{ $item->category?->nama ?? '-' }}</td>
+                            <td class="px-4 py-3 text-right">Rp {{ number_format($item->total_cost, 0, ',', '.') }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span @class([
+                                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                    'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' =>
+                                        $item->status?->value === 'Done',
+                                    'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300' =>
+                                        $item->status?->value === 'Pending',
+                                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' =>
+                                        $item->status?->value === 'Batal',
+                                    'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' =>
+                                        $item->status?->value === 'Belum Dijalankan',
+                                ])>{{ $item->status?->value ?? '-' }}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('finansial.edit', $item->id) }}"
+                                        class="text-sm text-brand-500 hover:underline">Edit</a>
+                                    <form action="{{ route('finansial.destroy', $item->id) }}" method="POST"
+                                        onsubmit="return confirm('Hapus transaksi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="cursor-pointer text-sm text-red-500 hover:underline">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-4 py-8 text-center text-gray-400">Belum ada data transaksi</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                        <div class="mt-4">
-                            {{ $finansials->links() }}
-                        </div>
+        <div class="mt-4">
+            {{ $finansials->links() }}
+        </div>
+
+        @include('Transaksi.Keuangan.saldo')
     </x-card-table>
 </x-layouts::tailadmin>
