@@ -88,8 +88,9 @@
                                 </td>
                                 <td class="px-4 py-2">
                                     <input type="date" name="tanggal[]"
-                                        value="{{ $activity->tanggal ?? $trip->tanggal_mulai }}"
-                                        min="{{ $trip->tanggal_mulai }}" max="{{ $trip->tanggal_akhir }}"
+                                        value="{{ $activity->tanggal ?? $trip->tanggal_mulai->format('Y-m-d') }}"
+                                        min="{{ $trip->tanggal_mulai->format('Y-m-d') }}"
+                                        max="{{ $trip->tanggal_akhir->format('Y-m-d') }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
                                 <td class="px-4 py-2">
@@ -136,7 +137,9 @@
 
             @php
                 $today = now()->toDateString();
-                $defaultTanggal = $today < $trip->tanggal_mulai ? $trip->tanggal_mulai : ($today > $trip->tanggal_akhir ? $trip->tanggal_akhir : $today);
+                $mulai = $trip->tanggal_mulai->format('Y-m-d');
+                $akhir = $trip->tanggal_akhir->format('Y-m-d');
+                $defaultTanggal = $today < $mulai ? $mulai : ($today > $akhir ? $akhir : $today);
             @endphp
 
             <template id="activity-template">
@@ -149,7 +152,7 @@
                             </td>
                             <td class="px-4 py-2">
                                 <input type="date" name="tanggal[]" value="{{ $defaultTanggal }}"
-                                    min="{{ $trip->tanggal_mulai }}" max="{{ $trip->tanggal_akhir }}"
+                                    min="{{ $mulai }}" max="{{ $akhir }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
                             <td class="px-4 py-2">
