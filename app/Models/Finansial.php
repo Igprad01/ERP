@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Finansial extends Model
 {
@@ -148,7 +149,7 @@ class Finansial extends Model
     public static function formData(): array
     {
         return [
-            'categories' => Category::orderBy('nama')->paginate(10),
+            'categories' => Category::select('id', 'nama', 'type')->orderBy('nama')->get(),
         ];
     }
 
@@ -176,15 +177,22 @@ class Finansial extends Model
             return;
         }
 
-        $user = User::find($this->user_id);
+        $user = User::whereKey($this->user_id)->lockForUpdate()->first();
 
         if (! $user) {
             return;
         }
 
-        $amount = $this->total_cost * $sign;
+        $tipe = $this->transaksi_type?->value;
 
-        switch ($this->transaksi_type?->value) {
+        $amount = (float) $this->total_cost * $sign;
+        $saldo = (float) $user->saldo;
+
+        if ($tipe === TransaksiType::EXPENSE->value && $sign > 0 && $saldo < $amount) {
+            throw ValidationException::withMessages(['total_cost' => "Saldo tidak mencukupi"]);
+        };
+
+        switch ($tipe) {
             case 'income':
                 $user->increment('saldo', $amount);
                 break;
