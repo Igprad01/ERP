@@ -90,13 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         mapInitialized = true;
     }
-
-    // ----------------------------------------------------
-    // MODE TANPA API: LEAFLET & OPENSTREETMAP + NOMINATIM
-    // (100% Gratis, Tidak Perlu Registrasi / Kartu Kredit)
-    // ----------------------------------------------------
     function loadLeaflet() {
-        // Load CSS Leaflet jika belum ada
         if (!document.getElementById("leaflet-css")) {
             const link = document.createElement("link");
             link.id = "leaflet-css";
@@ -454,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
             reverseGeocodeOSM(lat, lng);
         }
     }
-    
+
     const inputAnggaran = document.getElementById("estimasi_anggaran");
     if (inputAnggaran) {
         const formatRupiah = (val) => {
@@ -471,7 +465,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const newLength = e.target.value.length;
             const diff = newLength - originalLength;
-            e.target.setSelectionRange(cursorPosition + diff, cursorPosition + diff);
+            e.target.setSelectionRange(
+                cursorPosition + diff,
+                cursorPosition + diff,
+            );
         });
         if (inputAnggaran.value) {
             inputAnggaran.value = formatRupiah(inputAnggaran.value);
