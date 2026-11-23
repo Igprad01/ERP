@@ -51,6 +51,11 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(Finansial::class);
     }
 
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

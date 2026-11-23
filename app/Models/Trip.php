@@ -6,12 +6,11 @@ use App\Enums\Enums\Status;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Arr;
-use Illuminate\View\View;
 
 class Trip extends Model
 {
     protected $fillable = [
+        'user_id',
         'tanggal_mulai',
         'tanggal_akhir',
         'aktivitas',
@@ -29,10 +28,15 @@ class Trip extends Model
         'tanggal_akhir' => 'date',
         'estimasi_anggaran' => 'decimal:2',
         'orang' => 'array',
-        'status' => Status::class
+        'status' => Status::class,
     ];
 
     protected $table = 'table_trip';
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function category(): BelongsTo
     {
@@ -44,8 +48,14 @@ class Trip extends Model
         return $this->hasMany(activities::class, 'trip_id')->orderBy('id');
     }
 
-    public static function add(array $array)
+    public function finansials(): HasMany
     {
+        return $this->hasMany(Finansial::class, 'trip_id');
+    }
+
+    public static function add(array $array, int $userId)
+    {
+        $array['user_id'] = $userId;
 
         $tanggal_mulai = $array['tanggal_mulai'] ?? now()->toDateString();
         $tanggal_akhir = $array['tanggal_akhir'];
@@ -53,23 +63,14 @@ class Trip extends Model
             return throw new \Exception('Tanggal mulai harus lebih kecil dari tanggal akhir');
         }
 
-
         return self::create($array);
     }
 
-    public static function view()
+    public static function view(int $userId)
     {
-
-        return self::with('category')->oldest()->paginate(10);
-    }
-
-    public static function remove(string $id)
-    {
-        return self::find($id)->delete();
-    }
-
-    public static function edit(array $data, string $id)
-    {
-        return self::where('id', $id)->update($data);
+        return self::where('user_id', $userId)
+            ->with('category')
+            ->oldest()
+            ->paginate(10);
     }
 }
