@@ -7,6 +7,9 @@ use App\Http\Requests\FinansialRequest;
 use App\Models\Category;
 use App\Models\Finansial;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 class FinansialController extends Controller
 {
@@ -34,7 +37,8 @@ class FinansialController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->saldo_awal === null) {
-            return redirect()->route('finansial.saldo')
+            return redirect()->route('finansial')
+                ->with('open_saldo_modal', true)
                 ->with('warning', 'Isi saldo awal sebelum mencatat transaksi.');
         }
 
@@ -51,7 +55,8 @@ class FinansialController extends Controller
     public function store(FinansialRequest $request)
     {
         if ($request->user()->saldo_awal === null) {
-            return redirect()->route('finansial.saldo')
+            return redirect()->route('finansial')
+                ->with('open_saldo_modal', true)
                 ->with('warning', 'Isi saldo awal sebelum mencatat transaksi.');
         }
 
@@ -85,43 +90,33 @@ class FinansialController extends Controller
             ->with('success', 'Transaksi berhasil dihapus');
     }
 
-    public function saldoForm(Request $request)
+    public function saldoStore(FinansialRequest $request)
     {
-        if ($request->user()->saldo_awal !== null) {
-            return redirect()->route('finansial')
-                ->with('warning', 'Saldo awal sudah diatur.');
-        }
+        $data = $request->validated();
 
-        return redirect()->route('finansial')->with('open_saldo_modal', true);
-    }
+        $user_id = $request->user()->id;
+        $isEdit = DB::transaction(function () use ($data, $user_id) {
+            $user = User::whereKey($user_id)->lockForUpdate()->firstOrFail();
+            $isEdit = $user->saldo_awal !== null;
+            $balance = (float) Finansial::summary([], $user->id)['balance'];
+            $awalSaldo = (float) $data['saldo_awal'];
+            $saldo = $awalSaldo + $balance;
 
-    public function saldoStore(Request $request)
-    {
-        $user = $request->user();
+            if($saldo < 0 ) {
+                throw ValidationException::withMessages([
+                    'saldo_awal' => 'Saldo awal tidak mencukupi',
+                ]);
+            }
 
-        if ($user->saldo_awal !== null) {
-            return redirect()->route('finansial')
-                ->with('warning', 'Saldo awal sudah diatur.');
-        }
-
-        $request->merge([
-            'saldo_awal' => str_replace(',', '', (string) $request->input('saldo_awal')),
-        ]);
-
-        $data = $request->validate([
-            'saldo_awal' => ['required', 'numeric'],
-        ], [
-            'saldo_awal.required' => 'Saldo awal wajib diisi',
-            'saldo_awal.numeric' => 'Saldo awal harus berupa angka',
-        ]);
-
-        $user->update([
-            'saldo_awal' => $data['saldo_awal'],
-            'saldo' => $data['saldo_awal'],
-        ]);
+            $user->update([
+                'saldo_awal' => $awalSaldo,
+                'saldo' => $saldo,
+            ]);
+            return $isEdit;
+        });
 
         return redirect()->route('finansial')
-            ->with('success', 'Saldo awal berhasil disimpan');
+            ->with('success', $isEdit ? 'Saldo awal berhasil diperbarui' : 'Saldo awal berhasil disimpan');
     }
 
     private function transaksiTypes(): array
