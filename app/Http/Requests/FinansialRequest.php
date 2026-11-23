@@ -12,8 +12,21 @@ class FinansialRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation(): void
+    {
+        if ($this->routeIs('finansial.saldo.store')) {
+            $this->merge([
+                'saldo_awal' => str_replace(['.', ','], '', (string) $this->input('saldo_awal')),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
+        if ($this->routeIs('finansial.saldo.store')) {
+            return ['saldo_awal' => 'required|numeric|min:0'];
+        }
+
         return [
             'transaksi_date' => 'nullable|date',
             'transaksi_type' => 'required|in:income,expense',
@@ -30,6 +43,14 @@ class FinansialRequest extends FormRequest
 
     public function messages(): array
     {
+        if ($this->routeIs('finansial.saldo.store')) {
+            return [
+                'saldo_awal.required' => 'Saldo awal wajib diisi',
+                'saldo_awal.numeric' => 'Saldo awal harus berupa angka',
+                'saldo_awal.min' => 'Saldo awal tidak boleh negatif',
+            ];
+        }
+
         return [
             'transaksi_date.date' => 'Format tanggal tidak valid',
             'transaksi_type.required' => 'Tipe transaksi wajib dipilih',
