@@ -14,6 +14,7 @@ export default defineConfig({
                 "resources/js/trip.js",
                 "resources/js/alert.js",
                 "resources/js/aktivitas.js",
+                "resources/js/saldo.js",
             ],
             refresh: true,
             fonts: [
