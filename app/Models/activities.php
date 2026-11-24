@@ -24,9 +24,9 @@ class activities extends Model
         return $this->belongsTo(Trip::class);
     }
 
-    public static function DetailView(string $trip_id)
+    public static function DetailView(string $trip_id, int $user_id)
     {
-        return Trip::findOrFail($trip_id);
+        return Trip::where('user_id', $user_id)->findOrFail($trip_id);
     }
 
     public static function Add(array $data)

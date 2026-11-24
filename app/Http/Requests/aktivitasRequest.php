@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Trip;
+use Illuminate\Validation\Rule;
 
 class aktivitasRequest extends FormRequest
 {
@@ -14,13 +15,14 @@ class aktivitasRequest extends FormRequest
 
     public function rules(): array
     {
-        $trip = Trip::find($this->input('trip_id'));
+        $user = $this->user()->id;
+        $trip = Trip::where('user_id', $user)->find($this->input('trip_id'));
         $rentang_tanggal = $trip
-            ? ['after_or_equal:' . $trip->tanggal_mulai, 'before_or_equal:' . $trip->tanggal_akhir]
+            ? ['after_or_equal:' . $trip->tanggal_mulai->format('Y-m-d'), 'before_or_equal:' . $trip->tanggal_akhir->format('Y-m-d')]
             : [];
 
         return [
-            'trip_id'          => 'required|exists:table_trip,id',
+            'trip_id'          => ['required', Rule::exists('table_trip', 'id')->where('user_id', $user),],
             'id.*'             => 'nullable|integer',
             'tanggal.*'        => array_merge(['required', 'date'], $rentang_tanggal),
             'waktu.*'          => 'required|date_format:H:i',

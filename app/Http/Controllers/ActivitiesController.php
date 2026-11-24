@@ -6,12 +6,13 @@ use App\Http\Requests\aktivitasRequest;
 use App\Models\activities;
 use App\Enums\Enums\Prioritas;
 use App\Enums\Enums\Status;
+use Illuminate\Http\Request;
 
 class ActivitiesController extends Controller
 {
-    public function create(string $trip_id)
+    public function create(Request $request, string $trip_id)
     {
-        $trip       = activities::DetailView($trip_id);
+        $trip       = activities::DetailView($trip_id, $request->user()->id);
         $activities = $trip->activities;
         $prioritas  = Prioritas::prioritas();
         $status     = Status::status();
@@ -24,7 +25,7 @@ class ActivitiesController extends Controller
         activities::Add($request->validated());
 
         return redirect()
-            ->route('trip', $request->trip_id)
+            ->route('trip')
             ->with('success', 'berhasil ditambahkan');
     }
 }
