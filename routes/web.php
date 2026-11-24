@@ -8,14 +8,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', 'login')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard.index')->name('dashboard');
-});
-
 require __DIR__ . '/settings.php';
 
 // category
 Route::middleware('auth')->group(function () {
+    Route::view('dashboard', 'dashboard.index')->name('dashboard');
+
     Route::get('/category', [CategoryController::class, 'index'])->name('category');
     Route::get('/category/create', [CategoryController::class, 'create'])->name('category.create');
     Route::post('/category/create', [CategoryController::class, 'store'])->name('category.store');
