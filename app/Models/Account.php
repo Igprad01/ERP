@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Enums\AccountType_financial;
 
@@ -13,6 +14,7 @@ class Account extends Model
     protected $table = 'table_account';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'type',
         'saldo_awal',
@@ -29,4 +31,9 @@ class Account extends Model
         'limit_kredit' => 'decimal:2',
         'is_active' => 'boolean',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

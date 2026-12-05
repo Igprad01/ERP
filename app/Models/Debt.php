@@ -15,6 +15,7 @@ class Debt extends Model
     protected $table = 'table_debt';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'type',
         'total_amount',
@@ -37,6 +38,11 @@ class Debt extends Model
 
     public function akun(): BelongsTo
     {
-        return $this->belongsTo(Account::class);
+        return $this->belongsTo(Account::class, 'akun_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

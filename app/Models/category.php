@@ -8,8 +8,6 @@ class category extends Model
 {
     protected $fillable = [
         'nama',
-        'type',
-        'warna',
         'deskripsi',
     ];
 

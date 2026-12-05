@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Enums\Status;
+use App\Enums\Enums\TransaksiType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,7 +28,6 @@ class Trip extends Model
         'tanggal_mulai' => 'date',
         'tanggal_akhir' => 'date',
         'estimasi_anggaran' => 'decimal:2',
-        'orang' => 'array',
         'status' => Status::class,
     ];
 
@@ -70,7 +70,30 @@ class Trip extends Model
     {
         return self::where('user_id', $userId)
             ->with('category')
+            ->withSum([
+                'finansials as realisasi' => fn($query) => $query
+                    ->where('user_id', $userId)
+                    ->where('transaksi_type', TransaksiType::EXPENSE->value)
+                    ->where('status', Status::Done->value),
+            ], 'total_cost')
             ->oldest()
             ->paginate(10);
+    }
+
+    public function EstimasiTrip(): ?float
+    {
+        return $this->estimasi_anggaran !== null ? (float) $this->estimasi_anggaran : null;
+    }
+
+    public function RealisasiTrip(): ?float
+    {
+        return (float) ($this->attributes['realisasi'] ?? 0);
+    }
+
+    public function SisaEstimasi(): ?float
+    {
+        $estimasi = $this->EstimasiTrip();
+
+        return $estimasi !== null ? $estimasi - ($this->RealisasiTrip() ?? 0) : null;
     }
 }

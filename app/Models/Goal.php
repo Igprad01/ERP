@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Goal extends Model
@@ -12,6 +13,7 @@ class Goal extends Model
     protected $table = 'table_goal';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'target_amount',
         'current_amount',
@@ -26,6 +28,11 @@ class Goal extends Model
         'current_amount' => 'decimal:2',
         'tanggal_target' => 'date',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public static function add(array $data)
     {

@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+use function PHPUnit\Framework\throwException;
+
+// selebihnya besok di fix kan untuk proses bisnis nya bagaimana ya biar cepet selesai dalam minggu ini dan go live
+
 class Finansial extends Model
 {
     use SoftDeletes;
@@ -29,7 +33,6 @@ class Finansial extends Model
         'periode',
         'debt_id',
         'status',
-        'type',
         'mekanisme_pembayaran',
         'total_cost',
         'catatan',
@@ -92,20 +95,42 @@ class Finansial extends Model
     public static function view(array $filter, int $userId)
     {
         return static::filtered($filter, $userId)
-            ->with('category:id,nama')
+            ->with('category:id,nama', 'trip:id,lokasi,tanggal_mulai')
             ->latest('transaksi_date')
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
     }
+    // besok mengerjakan ini.
+    public static function saldo(float $awalsaldo, int $userId)
+    {
 
+        return DB::transaction(function () use ($awalsaldo, $userId) {
+            $user = User::whereKey($userId)->lockForUpdate()->first();
+            $isedit = $user->saldo_awal !== null;
+            $balance = (float) static::summary([], $userId)['balance'];
+            $saldo = $awalsaldo + $balance;
+
+            if ($saldo < 0) {
+                throw ValidationException::withMessages(
+                    ['saldo_awal' => 'Saldo tidak mencukupi'],
+                );
+            }
+
+            $user->update([
+                'saldo_awal' => $awalsaldo,
+                'saldo' => $saldo,
+            ]);
+
+            return $isedit;
+        });
+    }
     public static function summary(array $filter, int $userId): array
     {
 
         $base = static::filtered($filter, $userId)->where('status', Status::Done->value);
         $income = (string) (clone $base)->where('transaksi_type', TransaksiType::INCOME->value)->sum('total_cost');
         $expense = (string) (clone $base)->where('transaksi_type', TransaksiType::EXPENSE->value)->sum('total_cost');
-
 
         return [
             'income' => $income,
@@ -123,7 +148,6 @@ class Finansial extends Model
             return $finansial;
         });
     }
-
 
     public static function edit(array $array, string $id, int $userId)
     {
@@ -146,11 +170,22 @@ class Finansial extends Model
         });
     }
 
-    public static function formData(): array
+    public static function formData(int $userId): array
     {
         return [
-            'categories' => Category::select('id', 'nama', 'type')->orderBy('nama')->get(),
+            'categories' => Category::select('id', 'nama')->orderBy('nama')->get(),
+            'trips' => self::tripOptions($userId),
+            'transaksiTypes' => [TransaksiType::INCOME, TransaksiType::EXPENSE],
+            'statuss' => Status::status(),
+
         ];
+    }
+
+    public static function tripOptions(int $userId)
+    {
+        return Trip::where('user_id', $userId)
+            ->latest('tanggal_mulai')
+            ->get(['id', 'lokasi', 'tanggal_mulai']);
     }
 
     private static function filtered(array $filter, int $userId)
@@ -159,6 +194,9 @@ class Finansial extends Model
 
         if (! empty($filter['transaksi_type'])) {
             $query->where('transaksi_type', $filter['transaksi_type']);
+        }
+        if (! empty($filter['trip_id'])) {
+            $query->where('trip_id', $filter['trip_id']);
         }
 
         if (! empty($filter['bulan'])) {
@@ -189,8 +227,8 @@ class Finansial extends Model
         $saldo = (float) $user->saldo;
 
         if ($tipe === TransaksiType::EXPENSE->value && $sign > 0 && $saldo < $amount) {
-            throw ValidationException::withMessages(['total_cost' => "Saldo tidak mencukupi"]);
-        };
+            throw ValidationException::withMessages(['total_cost' => 'Saldo tidak mencukupi']);
+        }
 
         switch ($tipe) {
             case 'income':

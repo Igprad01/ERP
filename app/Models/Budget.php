@@ -14,6 +14,7 @@ class Budget extends Model
     protected $table = 'table_budget';
 
     protected $fillable = [
+        'user_id',
         'category_id',
         'account_id',
         'periode',
@@ -39,5 +40,26 @@ class Budget extends Model
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function terpakai(): float
+    {
+        if (! $this->category_id) {
+            return 0;
+        }
+
+        return (float) Finansial::query()
+            ->where('user_id', $this->user_id)
+            ->where('category_id', $this->category_id)
+            ->where('transaksi_type', 'expense')
+            ->where('status', 'Done')
+            ->whereDate('transaksi_date', '>=', $this->tanggal_mulai)
+            ->when($this->tanggal_akhir, fn ($query, $tanggalAkhir) => $query->whereDate('transaksi_date', '<=', $tanggalAkhir))
+            ->sum('total_cost');
     }
 }
