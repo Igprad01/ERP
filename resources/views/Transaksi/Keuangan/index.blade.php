@@ -1,10 +1,11 @@
+// besok ta perbaiki semua ini. hancur semua sih
+
 <x-layouts::tailadmin title="Keuangan">
-    <x-card-table
-        x-data="{
-            openSaldo() {
-                this.$refs.saldoDialog.showModal();
-            },
-        }">
+    <x-card-table x-data="{
+        openSaldo() {
+            this.$refs.saldoDialog.showModal();
+        },
+    }">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-bold text-gray-800 dark:text-white">Keuangan</h1>
@@ -65,6 +66,7 @@
             </div>
         </div>
 
+        {{-- filter nanti diperbaiki --}}
         <form method="GET" action="{{ route('finansial') }}" class="mb-6 flex flex-wrap items-end gap-3">
             <div>
                 <label for="transaksi_type"
@@ -72,10 +74,6 @@
                 <select name="transaksi_type" id="transaksi_type"
                     class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                     <option value="">Semua</option>
-                    <option value="income" {{ request('transaksi_type') === 'income' ? 'selected' : '' }}>Pemasukan
-                    </option>
-                    <option value="expense" {{ request('transaksi_type') === 'expense' ? 'selected' : '' }}>Pengeluaran
-                    </option>
                 </select>
             </div>
             <div>
@@ -84,10 +82,6 @@
                 <select name="bulan" id="bulan"
                     class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                     <option value="">Semua</option>
-                    @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $i => $nama)
-                        <option value="{{ $i + 1 }}" {{ request('bulan') == $i + 1 ? 'selected' : '' }}>
-                            {{ $nama }}</option>
-                    @endforeach
                 </select>
             </div>
             <div>
@@ -120,6 +114,7 @@
                         <th class="px-4 py-3">Ref</th>
                         <th class="px-4 py-3">Tipe</th>
                         <th class="px-4 py-3">Kategori</th>
+                        <th class="px-4 py-3">Trip</th>
                         <th class="px-4 py-3 text-right">Nominal</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Aksi</th>
@@ -141,6 +136,9 @@
                                 ])>{{ $item->transaksi_type?->label() ?? '-' }}</span>
                             </td>
                             <td class="px-4 py-3">{{ $item->category?->nama ?? '-' }}</td>
+                            <td class="px-4 py-3">
+                                {{ $item->trip ? '#' . $item->trip->id . ' — ' . ($item->trip->lokasi ?? '-') : '-' }}
+                            </td>
                             <td class="px-4 py-3 text-right">Rp {{ number_format($item->total_cost, 0, ',', '.') }}
                             </td>
                             <td class="px-4 py-3">
@@ -172,7 +170,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-8 text-center text-gray-400">Belum ada data transaksi</td>
+                            <td colspan="9" class="px-4 py-8 text-center text-gray-400">Belum ada data transaksi</td>
                         </tr>
                     @endforelse
                 </tbody>

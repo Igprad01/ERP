@@ -52,7 +52,7 @@
                         <select name="status" id="status"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             required>
-                            @foreach (['Done', 'Pending', 'Belum Dijalankan', 'Batal'] as $status)
+                            @foreach ($statuss as $status)
                                 <option value="{{ $status }}"
                                     {{ old('status', $finansial->status?->value) === $status ? 'selected' : '' }}>
                                     {{ $status }}</option>
@@ -88,7 +88,7 @@
                             x-bind:disabled="type !== 'income'"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Pilih Kategori</option>
-                            @foreach ($categories->where('type', 'income') as $category)
+                            @foreach ($categories as $category)
                                 <option value="{{ $category->id }}"
                                     {{ old('category_id', $finansial->category_id) == $category->id ? 'selected' : '' }}>
                                     {{ $category->nama }}</option>
@@ -104,7 +104,7 @@
                             x-bind:disabled="type !== 'expense'"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Pilih Kategori</option>
-                            @foreach ($categories->where('type', 'expense') as $category)
+                            @foreach ($categories as $category)
                                 <option value="{{ $category->id }}"
                                     {{ old('category_id', $finansial->category_id) == $category->id ? 'selected' : '' }}>
                                     {{ $category->nama }}</option>
@@ -115,6 +115,26 @@
                     @error('category_id')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
+
+                    <div x-show="type === 'expense'" x-cloak>
+                        <label for="trip_id"
+                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Trip
+                            (opsional)</label>
+                        <select name="trip_id" id="trip_id" x-bind:disabled="type !== 'expense'"
+                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+                            <option value="">Tanpa trip</option>
+                            @foreach ($trips as $trip)
+                                <option value="{{ $trip->id }}"
+                                    {{ old('trip_id', $finansial->trip_id) == $trip->id ? 'selected' : '' }}>
+                                    #{{ $trip->id }} — {{ $trip->lokasi ?? '-' }}
+                                    ({{ $trip->tanggal_mulai?->format('d M Y') ?? '-' }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('trip_id')
+                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
                     <div>
                         <label for="total_cost"

@@ -18,6 +18,9 @@
                         <th scope="col" class="px-6 py-3">Tanggal Berakhir</th>
                         <th scope="col" class="px-6 py-3"> Aktivitas</th>
                         <th scope="col" class="px-6 py-3">Lokasi</th>
+                        <th scope="col" class="px-6 py-3 text-right">Estimasi</th>
+                        <th scope="col" class="px-6 py-3 text-right">Realisasi</th>
+                        <th scope="col" class="px-6 py-3 text-right">Sisa</th>
                         <th scope="col" class="px-6 py-3">Aksi</th>
                     </tr>
                 </thead>
@@ -25,10 +28,29 @@
                     @foreach ($trip as $item)
                         <tr>
                             <td class="px-6 py-3">{{ $item->id }}</td>
-                            <td class="px-6 py-3">{{ $item->tanggal_mulai }}</td>
-                            <td class="px-6 py-3">{{ $item->tanggal_akhir }}</td>
+                            <td class="px-6 py-3">{{ $item->tanggal_mulai->format('l, d F Y') }}</td>
+                            <td class="px-6 py-3">{{ $item->tanggal_akhir->format('l, d F Y') }}</td>
                             <td class="px-6 py-3">{{ $item->aktivitas }}</td>
                             <td class="px-6 py-3">{{ $item->lokasi }}</td>
+                            <td class="px-6 py-3 text-right">
+                                {{ $item->estimasi_anggaran !== null ? 'Rp ' . number_format($item->estimasi_anggaran, 0, ',', '.') : '-' }}
+                            </td>
+                            <td class="px-6 py-3 text-right">
+                                <a href="{{ route('finansial', ['trip_id' => $item->id]) }}"
+                                    class="text-brand-500 hover:underline">
+                                    Rp {{ number_format($item->realisasi, 0, ',', '.') }}
+                                </a>
+                            </td>
+                            <td @class([
+                                'px-6 py-3 text-right font-medium',
+                                'text-gray-400' => $item->SisaEstimasi() === null,
+                                'text-red-600 dark:text-red-400' =>
+                                    $item->SisaEstimasi() !== null && $item->SisaEstimasi() < 0,
+                                'text-green-600 dark:text-green-400' =>
+                                    $item->SisaEstimasi() !== null && $item->SisaEstimasi() >= 0,
+                            ])>
+                                {{ $item->sisaestimasi() !== null ? 'Rp ' . number_format($item->sisaestimasi(), 0, ',', '.') : '-' }}
+                            </td>
                             <td class="px-6 py-3">
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('daily_activity.create', $item->id) }}"

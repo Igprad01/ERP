@@ -6,6 +6,17 @@
 
         <form action="{{ route('trip.store') }}" method="POST" class="space-y-5">
             @csrf
+            <input type="hidden" name="status" value="{{ old('status', 'Belum Dijalankan') }}">
+
+            @if ($errors->any())
+                <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                    <ul class="list-disc space-y-1 pl-4">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <div>
                 <label for="aktivitas" class="mb-2 block text-sm font-bold text-gray-700 dark:text-slate-200">Nama
                     Trip</label>
