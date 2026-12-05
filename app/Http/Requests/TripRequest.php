@@ -14,6 +14,12 @@ class TripRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (! $this->has('status') || blank($this->status)) {
+            $this->merge([
+                'status' => 'Belum Dijalankan',
+            ]);
+        }
+
         if ($this->has('estimasi_anggaran') && is_string($this->estimasi_anggaran)) {
             $cleaned = str_replace([',', '.'], '', $this->estimasi_anggaran);
             $this->merge([
@@ -33,7 +39,7 @@ class TripRequest extends FormRequest
             'orang' => 'nullable|string|max:255',
             'estimasi_anggaran' => 'nullable|numeric|min:0',
             'catatan' => 'nullable|string',
-            'status' => 'required|string|in:Done,Pending,Batal,Belum Dijalankan',
+            'status' => 'required|string|in:Done,Pending,Batal,Belum Dijalankan,Masih dijalankan',
         ];
     }
 

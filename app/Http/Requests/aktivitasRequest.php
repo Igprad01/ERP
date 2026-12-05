@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Trip;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class aktivitasRequest extends FormRequest
 {
@@ -33,6 +34,19 @@ class aktivitasRequest extends FormRequest
         ];
     }
 
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $prioritas = $this->input('prioritas', []);
+
+            foreach ($this->input('nama_aktivitas', []) as $i => $nama) {
+                if (trim((string) $nama) !== '' && blank($prioritas[$i] ?? null)) {
+                    $validator->errors()->add('prioritas.' . $i, 'Prioritas wajib dipilih');
+                }
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [
@@ -44,9 +58,7 @@ class aktivitasRequest extends FormRequest
             'tanggal.*.before_or_equal' => 'Tanggal tidak boleh melewati tanggal akhir trip',
             'waktu.*.required'          => 'Jam wajib diisi',
             'waktu.*.date_format'       => 'Format jam tidak valid',
-            'nama_aktivitas.*.required' => 'Nama aktivitas wajib diisi',
             'nama_aktivitas.*.max'      => 'Nama aktivitas terlalu panjang',
-            'prioritas.*.required'      => 'Prioritas wajib dipilih',
             'prioritas.*.in'            => 'Prioritas tidak valid',
             'status.*.required'         => 'Status wajib dipilih',
             'status.*.in'               => 'Status tidak valid',
