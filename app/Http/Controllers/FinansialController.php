@@ -2,21 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Enums\TransaksiType;
 use App\Http\Requests\FinansialRequest;
 use App\Models\Category;
 use App\Models\Finansial;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Models\User;
-use Illuminate\Validation\ValidationException;
 
 class FinansialController extends Controller
 {
     public function index(Request $request)
     {
         $user = $request->user();
-        $filter = $request->only(['transaksi_type', 'bulan', 'tahun']);
+        $filter = $request->only(['transaksi_type', 'bulan', 'tahun', 'trip_id']);
         $finansials = Finansial::view($filter, $user->id);
 
         if ($request->ajax()) {
@@ -29,6 +25,7 @@ class FinansialController extends Controller
 
         return view('Transaksi.Keuangan.index', [
             'finansials' => $finansials,
+            'trips' => Finansial::tripOptions($user->id),
             'summary' => Finansial::summary($filter, $user->id),
             'user' => $user,
         ]);
@@ -47,9 +44,7 @@ class FinansialController extends Controller
                 ->with('warning', 'Tambahkan kategori sebelum mencatat transaksi.');
         }
 
-        return view('Transaksi.Keuangan.tambah', array_merge(Finansial::formData(), [
-            'transaksiTypes' => $this->transaksiTypes(),
-        ]));
+        return view('Transaksi.Keuangan.tambah', Finansial::formData($request->user()->id));
     }
 
     public function store(FinansialRequest $request)
@@ -68,9 +63,8 @@ class FinansialController extends Controller
 
     public function edit(Request $request, $id)
     {
-        return view('Transaksi.Keuangan.edit', array_merge(Finansial::formData(), [
+        return view('Transaksi.Keuangan.edit', array_merge(Finansial::formData($request->user()->id), [
             'finansial' => $request->user()->finansials()->findOrFail($id),
-            'transaksiTypes' => $this->transaksiTypes(),
         ]));
     }
 
@@ -92,35 +86,9 @@ class FinansialController extends Controller
 
     public function saldoStore(FinansialRequest $request)
     {
-        $data = $request->validated();
-
-        $user_id = $request->user()->id;
-        $isEdit = DB::transaction(function () use ($data, $user_id) {
-            $user = User::whereKey($user_id)->lockForUpdate()->firstOrFail();
-            $isEdit = $user->saldo_awal !== null;
-            $balance = (float) Finansial::summary([], $user->id)['balance'];
-            $awalSaldo = (float) $data['saldo_awal'];
-            $saldo = $awalSaldo + $balance;
-
-            if($saldo < 0 ) {
-                throw ValidationException::withMessages([
-                    'saldo_awal' => 'Saldo awal tidak mencukupi',
-                ]);
-            }
-
-            $user->update([
-                'saldo_awal' => $awalSaldo,
-                'saldo' => $saldo,
-            ]);
-            return $isEdit;
-        });
+        $edit = Finansial::saldo((float) $request->validated()['saldo_awal'], $request->user()->id);
 
         return redirect()->route('finansial')
-            ->with('success', $isEdit ? 'Saldo awal berhasil diperbarui' : 'Saldo awal berhasil disimpan');
-    }
-
-    private function transaksiTypes(): array
-    {
-        return [TransaksiType::INCOME, TransaksiType::EXPENSE];
+            ->with('success', $edit ? 'Saldo awal berhasil diupdate' : 'Saldo awal berhasil ditambahkan');
     }
 }
