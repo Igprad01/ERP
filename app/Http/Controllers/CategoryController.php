@@ -13,7 +13,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $viewkategori = Category::view();
+        $viewkategori = Category::all();
         return view('Master.Category.index', compact('viewkategori'));
     }
 
