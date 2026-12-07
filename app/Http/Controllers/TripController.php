@@ -25,7 +25,7 @@ class TripController extends Controller
 
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::tipe('trip')->get();
 
         return view('Transaksi.Trip.tambah', compact('categories'));
     }
@@ -40,7 +40,7 @@ class TripController extends Controller
     public function edit(Request $request, $id)
     {
         $trip = $request->user()->trips()->findOrFail($id);
-        $categories = Category::all();
+        $categories = Category::tipe('trip')->get();
 
         return view('Transaksi.Trip.edit', compact('trip', 'categories'));
     }

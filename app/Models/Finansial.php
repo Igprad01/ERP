@@ -107,6 +107,33 @@ class Finansial extends Model
             ->paginate(10)
             ->withQueryString();
     }
+
+    public static function expenseByCategory(int $bulan, int $tahun, int $userId, int $limit = 5)
+    {
+        return static::query()
+            ->where('user_id', $userId)
+            ->where('transaksi_type', TransaksiType::EXPENSE->value)
+            ->where('status', Status::Done->value)
+            ->whereMonth('transaksi_date', $bulan)
+            ->whereYear('transaksi_date', $tahun)
+            ->selectRaw('category_id, SUM(total_cost) as total')
+            ->groupBy('category_id')
+            ->orderByDesc('total')
+            ->limit($limit)
+            ->with('category:id,nama')
+            ->get();
+    }
+
+    public static function terakhir(int $userId)
+    {
+        return static::query()
+            ->where('user_id', $userId)
+            ->with('category:id,nama', 'trip:id,lokasi')
+            ->latest('transaksi_date')
+            ->latest('id')
+            ->paginate(5)
+            ->withQueryString();
+    }
     // besok mengerjakan ini.
     public static function saldo(float $awalsaldo, int $userId)
     {
@@ -208,7 +235,7 @@ class Finansial extends Model
     public static function formData(int $userId): array
     {
         return [
-            'categories' => Category::select('id', 'nama')->orderBy('nama')->get(),
+            'categories' => Category::select('id', 'nama')->tipe('finansial')->orderBy('nama')->get(),
             'trips' => self::tripOptions($userId),
             'transaksiTypes' => [TransaksiType::INCOME, TransaksiType::EXPENSE],
             'statuss' => Status::status(),

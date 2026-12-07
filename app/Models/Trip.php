@@ -85,6 +85,25 @@ class Trip extends Model
         return $this->estimasi_anggaran !== null ? (float) $this->estimasi_anggaran : null;
     }
 
+    public static function terdekat(int $userId, int $limit = 3)
+    {
+        $query = fn () => self::where('user_id', $userId)
+            ->withSum([
+                'finansials as realisasi' => fn ($q) => $q
+                    ->where('user_id', $userId)
+                    ->where('transaksi_type', TransaksiType::EXPENSE->value)
+                    ->where('status', Status::Done->value),
+            ], 'total_cost');
+
+        $trips = $query()
+            ->whereDate('tanggal_mulai', '>=', now()->toDateString())
+            ->orderBy('tanggal_mulai')
+            ->limit($limit)
+            ->get();
+
+        return $trips->isNotEmpty() ? $trips : $query()->latest('tanggal_mulai')->limit($limit)->get();
+    }
+
     public function RealisasiTrip(): ?float
     {
         return (float) ($this->attributes['realisasi'] ?? 0);

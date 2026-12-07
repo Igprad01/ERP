@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TripRequest extends FormRequest
 {
@@ -35,7 +36,11 @@ class TripRequest extends FormRequest
             'tanggal_akhir' => 'required|date|after_or_equal:tanggal_mulai',
             'aktivitas' => 'required|string|max:255',
             'lokasi' => 'nullable|string|max:255',
-            'category_id' => 'required|exists:table_category,id',
+            'category_id' => [
+                'required',
+                Rule::exists('table_category', 'id')
+                    ->where(fn ($query) => $query->where('tipe', 'trip')->orWhereNull('tipe')),
+            ],
             'orang' => 'nullable|string|max:255',
             'estimasi_anggaran' => 'nullable|numeric|min:0',
             'catatan' => 'nullable|string',

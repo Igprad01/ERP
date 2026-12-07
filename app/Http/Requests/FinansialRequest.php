@@ -25,6 +25,20 @@ class FinansialRequest extends FormRequest
             return;
         }
 
+        if ($this->has('total_cost') && is_string($this->input('total_cost'))) {
+            $cleaned = str_replace([',', '.'], '', $this->input('total_cost'));
+            $this->merge(['total_cost' => $cleaned !== '' ? $cleaned : null]);
+        }
+
+        if (is_array($this->input('nominal'))) {
+            $this->merge([
+                'nominal' => array_map(
+                    fn ($value) => is_string($value) ? str_replace(',', '', $value) : $value,
+                    $this->input('nominal')
+                ),
+            ]);
+        }
+
         if ($this->input('transaksi_type') === 'income') {
             $this->merge(['trip_id' => null]);
         }
@@ -57,6 +71,7 @@ class FinansialRequest extends FormRequest
             'category_id' => [
                 'required',
                 Rule::exists('table_category', 'id')
+                    ->where(fn ($query) => $query->where('tipe', 'finansial')->orWhereNull('tipe')),
             ],
             'total_cost' => 'required|numeric|gte:0',
             'status' => ['required', Rule::in(Status::status())],
@@ -89,10 +104,21 @@ class FinansialRequest extends FormRequest
                 ?? Trip::where('user_id', $this->user()->id)->find($tripId);
             $tripActivities = $trip ? $trip->activities()->pluck('id')->all() : [];
 
+            $totalBagi = 0.0;
+
             foreach ($this->input('nominal', []) as $activityId => $value) {
                 if (! in_array((int) $activityId, $tripActivities, true)) {
                     $validator->errors()->add('nominal.' . $activityId, 'Aktivitas tidak valid');
                 }
+
+                $totalBagi += (float) $value;
+            }
+
+            if ($totalBagi > (float) $finansial->total_cost) {
+                $validator->errors()->add(
+                    'nominal',
+                    'Total rincian (Rp ' . number_format($totalBagi, 0, ',', '.') . ') tidak boleh melebihi nominal utama (Rp ' . number_format((float) $finansial->total_cost, 0, ',', '.') . ')'
+                );
             }
         });
     }
