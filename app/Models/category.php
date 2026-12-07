@@ -8,10 +8,16 @@ class category extends Model
 {
     protected $fillable = [
         'nama',
+        'tipe',
         'deskripsi',
     ];
 
     protected $table = 'table_category';
+
+    public function scopeTipe($query, string $tipe)
+    {
+        return $query->where(fn ($q) => $q->where('tipe', $tipe)->orWhereNull('tipe'));
+    }
 
     public function scopeView()
     {

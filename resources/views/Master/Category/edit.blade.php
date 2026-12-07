@@ -4,11 +4,6 @@
             <h3 class="text-base font-semibold text-gray-900 dark:text-white">Edit Kategori</h3>
         </div>
 
-        @php
-            $warna = old('warna', $edit->warna);
-            $warnaHex = preg_match('/^#[0-9a-f]{6}$/i', $warna) ? $warna : '#3b82f6';
-        @endphp
-
         <form action="{{ route('category.update', $edit->id) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
@@ -22,6 +17,22 @@
                     class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
                     required>
                 @error('nama')
+                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+            <!-- Tipe -->
+            <div>
+                <label for="tipe"
+                    class="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300">
+                    Tipe Kategori <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
+                </label>
+                <select id="tipe" name="tipe"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                    <option value="">Semua modul</option>
+                    <option value="finansial" {{ old('tipe', $edit->tipe) === 'finansial' ? 'selected' : '' }}>Finansial</option>
+                    <option value="trip" {{ old('tipe', $edit->tipe) === 'trip' ? 'selected' : '' }}>Trip</option>
+                </select>
+                @error('tipe')
                     <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                 @enderror
             </div>

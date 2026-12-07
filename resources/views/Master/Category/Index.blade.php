@@ -16,6 +16,7 @@
                     <tr>
                         <th scope="col" class="px-6 py-3">No</th>
                         <th scope="col" class="px-6 py-3">Nama Kategori</th>
+                        <th scope="col" class="px-6 py-3">Tipe</th>
                         <th scope="col" class="px-6 py-3">Deskripsi</th>
                         <th scope="col" class="px-6 py-3">Aksi</th>
                     </tr>
@@ -25,6 +26,7 @@
                         <tr>
                             <td class="px-6 py-3">{{ $loop->iteration }}</td>
                             <td class="px-6 py-3">{{ $item->nama }}</td>
+                            <td class="px-6 py-3">{{ $item->tipe ? ucfirst($item->tipe) : 'Semua' }}</td>
                             <td class="px-6 py-3">{{ $item->deskripsi }}</td>
                             <td class="px-6 py-3">
                                 <div class="flex items-center gap-2">

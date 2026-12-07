@@ -24,6 +24,7 @@ class categoryRequest extends FormRequest
     {
         return [
             'nama' => 'required',
+            'tipe' => 'nullable|in:finansial,trip',
             'deskripsi' => 'required',
         ];
     }
@@ -32,6 +33,7 @@ class categoryRequest extends FormRequest
     {
         return [
             'nama.required' => 'Nama wajib diisi',
+            'tipe.in' => 'Tipe kategori tidak valid',
             'deskripsi.required' => 'Deskripsi wajib diisi',
         ];
     }
