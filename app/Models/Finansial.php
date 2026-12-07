@@ -220,7 +220,7 @@ class Finansial extends Model
     {
         return Trip::where('user_id', $userId)
             ->latest('tanggal_mulai')
-            ->get(['id', 'lokasi', 'tanggal_mulai']);
+            ->get(['id', 'lokasi', 'tanggal_mulai', 'estimasi_anggaran']);
     }
 
     private static function filtered(array $filter, int $userId)

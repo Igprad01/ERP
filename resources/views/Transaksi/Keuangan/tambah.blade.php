@@ -119,10 +119,12 @@
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Trip
                             (opsional)</label>
                         <select name="trip_id" id="trip_id" x-bind:disabled="type !== 'expense'"
+                            x-on:change="const opt = $event.target.selectedOptions[0]; $refs.total_cost.value = opt.dataset.estimasi ?? ''"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Tanpa trip</option>
                             @foreach ($trips as $trip)
                                 <option value="{{ $trip->id }}"
+                                    data-estimasi="{{ $trip->estimasi_anggaran !== null ? (float) $trip->estimasi_anggaran : '' }}"
                                     {{ old('trip_id') == $trip->id ? 'selected' : '' }}>
                                     #{{ $trip->id }} — {{ $trip->lokasi ?? '-' }}
                                     ({{ $trip->tanggal_mulai?->format('d M Y') ?? '-' }})
@@ -139,7 +141,7 @@
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nominal
                             (Rp)</label>
                         <input type="number" name="total_cost" id="total_cost" step="0.01" min="0"
-                            value="{{ old('total_cost') }}" placeholder="0"
+                            x-ref="total_cost" value="{{ old('total_cost') }}" placeholder="0"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             required>
                         @error('total_cost')
