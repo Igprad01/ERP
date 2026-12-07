@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class activities extends Model
 {
@@ -22,6 +23,11 @@ class activities extends Model
     public function trip(): BelongsTo
     {
         return $this->belongsTo(Trip::class);
+    }
+
+    public function activityCosts(): HasMany
+    {
+        return $this->hasMany(ActivityCost::class, 'activity_id');
     }
 
     public static function DetailView(string $trip_id, int $user_id)

@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/finansial/store', [FinansialController::class, 'store'])->name('finansial.store');
     Route::post('/finansial/saldo', [FinansialController::class, 'saldoStore'])->name('finansial.saldo.store');
     Route::get('/finansial/edit/{id}', [FinansialController::class, 'edit'])->name('finansial.edit');
+    Route::get('/finansial/detail/{id}', [FinansialController::class, 'detail'])->name('finansial.detail');
+    Route::put('/finansial/detail/{id}', [FinansialController::class, 'saveBreakdown'])->name('finansial.breakdown');
     Route::put('/finansial/update/{id}', [FinansialController::class, 'update'])->name('finansial.update');
     Route::delete('/finansial/delete/{id}', [FinansialController::class, 'destroy'])->name('finansial.destroy');
 });

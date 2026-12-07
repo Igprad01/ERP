@@ -7,6 +7,7 @@ use App\Enums\Enums\TransaksiType;
 use App\Enums\SharedEnum;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -92,6 +93,11 @@ class Finansial extends Model
         return $this->belongsTo(Debt::class);
     }
 
+    public function activityCosts(): HasMany
+    {
+        return $this->hasMany(ActivityCost::class, 'finansial_id');
+    }
+
     public static function view(array $filter, int $userId)
     {
         return static::filtered($filter, $userId)
@@ -166,7 +172,36 @@ class Finansial extends Model
         DB::transaction(function () use ($id, $userId) {
             $finansial = self::where('user_id', $userId)->findOrFail($id);
             $finansial->applySaldo(-1);
+            $finansial->activityCosts()->delete();
             $finansial->delete();
+        });
+    }
+
+    public static function saveBreakdown(self $finansial, array $nominal): void
+    {
+        DB::transaction(function () use ($finansial, $nominal) {
+            $finansial->applySaldo(-1);
+            $finansial->activityCosts()->delete();
+
+            $total = 0;
+
+            foreach ($nominal as $activityId => $value) {
+                $value = (float) $value;
+
+                if ($value <= 0) {
+                    continue;
+                }
+
+                $finansial->activityCosts()->create([
+                    'activity_id' => $activityId,
+                    'nominal' => $value,
+                ]);
+
+                $total += $value;
+            }
+
+            $finansial->update(['total_cost' => $total]);
+            $finansial->applySaldo(1);
         });
     }
 

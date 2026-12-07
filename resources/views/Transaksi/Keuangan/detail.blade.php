@@ -1,0 +1,127 @@
+<x-layouts::tailadmin title="Detail Keuangan">
+    <x-card-table>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Detail Keuangan</h1>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $finansial->reference_number }}</p>
+            </div>
+            <a href="{{ route('finansial') }}"
+                class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Kembali</a>
+        </div>
+
+        @if ($errors->any())
+            <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                <ul class="list-disc space-y-1 pl-4">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Status</p>
+                <p class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                    {{ $finansial->status?->value ?? '-' }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Trip</p>
+                @if ($finansial->trip)
+                    <p class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                        #{{ $finansial->trip->id }} — {{ $finansial->trip->lokasi ?? '-' }}</p>
+                @else
+                    <form method="GET" action="{{ route('finansial.detail', $finansial->id) }}" class="mt-2">
+                        <select name="trip_id" onchange="this.form.submit()"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                            <option value="">— Pilih Trip —</option>
+                            @foreach ($trips as $option)
+                                <option value="{{ $option->id }}"
+                                    {{ (int) old('trip_id', $trip?->id) === $option->id ? 'selected' : '' }}>
+                                    #{{ $option->id }} — {{ $option->lokasi ?? '-' }}
+                                    ({{ $option->tanggal_mulai?->format('d M Y') ?? '-' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
+            </div>
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Nominal Utama</p>
+                <p class="mt-2 text-lg font-bold text-brand-600 dark:text-brand-400">
+                    Rp {{ number_format($finansial->total_cost, 0, ',', '.') }}</p>
+            </div>
+        </div>
+
+        <form method="POST"
+            action="{{ route('finansial.breakdown', $finansial->id) }}{{ ! $finansial->trip_id && $trip ? '?trip_id=' . $trip->id : '' }}"
+            x-data="{
+                nominal: @js($activities->mapWithKeys(fn($a) => [(string) $a->id => (float) old('nominal.' . $a->id, $alokasi[$a->id] ?? 0)])),
+                get total() {
+                    return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+                },
+                formatRupiah(value) {
+                    return 'Rp ' + (value || 0).toLocaleString('id-ID');
+                }
+            }">
+            @csrf
+            @method('PUT')
+            @if (! $finansial->trip_id)
+                <input type="hidden" name="trip_id" value="{{ $trip?->id }}">
+            @endif
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                        <tr>
+                            <th class="px-4 py-3 w-8">No</th>
+                            <th class="px-4 py-3">Aktivitas</th>
+                            <th class="px-4 py-3">Trip</th>
+                            <th class="px-4 py-3 w-48 text-right">Nominal (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        @forelse ($activities as $activity)
+                            <tr>
+                                <td class="px-4 py-2 text-center text-xs text-gray-400">{{ $loop->iteration }}</td>
+                                <td class="px-4 py-2">{{ $activity->nama_aktivitas }}</td>
+                                <td class="px-4 py-2">#{{ $activity->trip->id }} —
+                                    {{ $activity->trip->lokasi ?? '-' }}</td>
+                                <td class="px-4 py-2">
+                                    <input type="number" step="0.01" min="0"
+                                        name="nominal[{{ $activity->id }}]"
+                                        x-model.number="nominal[{{ $activity->id }}]"
+                                        value="{{ old('nominal.' . $activity->id, $alokasi[$activity->id] ?? '') }}"
+                                        placeholder="0"
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-8 text-center text-gray-400">
+                                    {{ $trip ? 'Trip ini belum punya aktivitas' : 'Pilih trip dulu untuk menampilkan aktivitas' }}
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div
+                class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Total Rincian:
+                    <span class="text-lg font-bold text-gray-900 dark:text-white"
+                        x-text="formatRupiah(total)">Rp 0</span>
+                </p>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('finansial') }}"
+                        class="px-4 py-2 text-sm font-medium text-gray-600 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Batal</a>
+                    <button type="submit"
+                        class="cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600">
+                        Simpan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </x-card-table>
+</x-layouts::tailadmin>

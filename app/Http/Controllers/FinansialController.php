@@ -76,6 +76,40 @@ class FinansialController extends Controller
             ->with('success', 'Transaksi berhasil diupdate');
     }
 
+    public function detail(Request $request, $id)
+    {
+        $finansial = $request->user()->finansials()->with('trip')->findOrFail($id);
+
+        abort_unless($finansial->transaksi_type?->value === 'expense', 404);
+
+        $trips = $finansial->trip_id ? collect() : Finansial::tripOptions($request->user()->id);
+        $trip = $finansial->trip ?? $trips->firstWhere('id', (int) $request->query('trip_id'));
+
+        $activities = $trip ? $trip->activities()->with('trip')->get() : collect();
+        $alokasi = $finansial->activityCosts()->pluck('nominal', 'activity_id');
+
+        return view('Transaksi.Keuangan.detail', compact('finansial', 'trips', 'trip', 'activities', 'alokasi'));
+    }
+
+    public function saveBreakdown(FinansialRequest $request, $id)
+    {
+        $finansial = $request->user()->finansials()->findOrFail($id);
+
+        abort_unless($finansial->transaksi_type?->value === 'expense', 404);
+
+        $validated = $request->validated();
+        $tripId = $finansial->trip_id ?: ($validated['trip_id'] ?? null);
+
+        if (! $finansial->trip_id && $tripId) {
+            $finansial->update(['trip_id' => $tripId]);
+        }
+
+        Finansial::saveBreakdown($finansial, $validated['nominal'] ?? []);
+
+        return redirect()->route('finansial.detail', $finansial->id)
+            ->with('success', 'Rincian aktivitas berhasil disimpan');
+    }
+
     public function destroy(Request $request, $id)
     {
         Finansial::remove($id, $request->user()->id);

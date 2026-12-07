@@ -156,6 +156,10 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
+                                    @if ($item->transaksi_type?->value === 'expense')
+                                        <a href="{{ route('finansial.detail', $item->id) }}"
+                                            class="text-sm text-brand-500 hover:underline">Detail</a>
+                                    @endif
                                     <a href="{{ route('finansial.edit', $item->id) }}"
                                         class="text-sm text-brand-500 hover:underline">Edit</a>
                                     <form action="{{ route('finansial.destroy', $item->id) }}" method="POST"

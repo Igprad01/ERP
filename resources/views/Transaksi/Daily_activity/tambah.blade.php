@@ -76,6 +76,7 @@
                             <th class="px-4 py-3">Prioritas</th>
                             <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3">Catatan</th>
+                            <th class="px-4 py-3 text-right">Biaya</th>
                             <th class="px-4 py-3 w-10"></th>
                         </tr>
                     </thead>
@@ -127,6 +128,9 @@
                                 <td class="px-4 py-2">
                                     <input type="text" name="catatan[]" value="{{ $activity->catatan }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                </td>
+                                <td class="px-4 py-2 text-right text-sm font-medium text-gray-900 dark:text-white">
+                                    {{ $activity->biaya !== null ? 'Rp ' . number_format($activity->biaya, 0, ',', '.') : '-' }}
                                 </td>
                                 <td class="px-4 py-2 text-center"></td>
                             </tr>
@@ -185,6 +189,7 @@
                                 <input type="text" name="catatan[]" placeholder="Catatan..."
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
+                            <td class="px-4 py-2 text-right text-sm text-gray-400 dark:text-gray-500">-</td>
                             <td class="px-4 py-2 text-center">
                                 <button type="button" class="btn-hapus-baris hidden text-red-400 hover:text-red-600">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"

@@ -13,7 +13,10 @@ class ActivitiesController extends Controller
     public function create(Request $request, string $trip_id)
     {
         $trip       = activities::DetailView($trip_id, $request->user()->id);
-        $activities = $trip->activities;
+        $activities = $trip->activities()->withSum([
+            'activityCosts as biaya' => fn ($q) => $q
+                ->whereHas('finansial', fn ($f) => $f->where('status', Status::Done->value)),
+        ], 'nominal')->get();
         $prioritas  = Prioritas::prioritas();
         $status     = Status::status();
 

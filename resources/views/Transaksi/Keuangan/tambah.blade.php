@@ -138,7 +138,7 @@
                         <label for="total_cost"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nominal
                             (Rp)</label>
-                        <input type="number" name="total_cost" id="total_cost" step="0.01" min="0.01"
+                        <input type="number" name="total_cost" id="total_cost" step="0.01" min="0"
                             value="{{ old('total_cost') }}" placeholder="0"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             required>
