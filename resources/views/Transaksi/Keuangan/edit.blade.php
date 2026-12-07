@@ -5,7 +5,8 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">{{ $finansial->reference_number }}</p>
         </div>
 
-        <form action="{{ route('finansial.update', $finansial->id) }}" method="POST" x-data="{ type: '{{ old('transaksi_type', $finansial->transaksi_type?->value ?? 'expense') }}' }">
+        <form action="{{ route('finansial.update', $finansial->id) }}" method="POST"
+            x-data="{ type: '{{ old('transaksi_type', $finansial->transaksi_type?->value ?? 'expense') }}', tripId: '{{ old('trip_id', $finansial->trip_id) }}' }">
             @csrf
             @method('PUT')
 
@@ -120,8 +121,8 @@
                         <label for="trip_id"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Trip
                             (opsional)</label>
-                        <select name="trip_id" id="trip_id" x-bind:disabled="type !== 'expense'"
-                            x-on:change="const opt = $event.target.selectedOptions[0]; $refs.total_cost.value = opt.dataset.estimasi ?? ''"
+                        <select name="trip_id" id="trip_id" x-model="tripId" x-bind:disabled="type !== 'expense'"
+                            x-on:change="const est = $event.target.selectedOptions[0].dataset.estimasi ?? ''; $refs.total_cost.value = est; $refs.total_cost.dispatchEvent(new Event('input'))"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Tanpa trip</option>
                             @foreach ($trips as $trip)
@@ -142,9 +143,12 @@
                         <label for="total_cost"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nominal
                             (Rp)</label>
-                        <input type="number" name="total_cost" id="total_cost" step="0.01" min="0"
-                            x-ref="total_cost" value="{{ old('total_cost', $finansial->total_cost) }}" placeholder="0"
-                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                        <input type="text" inputmode="numeric" name="total_cost" id="total_cost"
+                            x-ref="total_cost" x-bind:readonly="type === 'expense' && tripId !== ''"
+                            value="{{ old('total_cost') ? number_format((float) str_replace(',', '', old('total_cost')), 0, '', ',') : number_format((float) $finansial->total_cost, 0, '', ',') }}"
+                            oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                            placeholder="0"
+                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition read-only:bg-gray-100 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:read-only:bg-gray-800"
                             required>
                         @error('total_cost')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>

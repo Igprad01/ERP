@@ -1,5 +1,3 @@
-// besok ta perbaiki semua ini. hancur semua sih
-
 <x-layouts::tailadmin title="Keuangan">
     <x-card-table x-data="{
         openSaldo() {
@@ -37,18 +35,17 @@
                     Isi Saldo Awal
                 </button>
             </div>
-        @else
-            <div
-                class="mb-6 rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
-                <p class="text-xs uppercase text-brand-600 dark:text-brand-400">Saldo Saat Ini</p>
-                <p class="mt-2 text-2xl font-bold text-brand-700 dark:text-brand-300">Rp
-                    {{ number_format($user->saldo, 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-brand-600 dark:text-brand-400">Saldo awal: Rp
-                    {{ number_format($user->saldo_awal, 0, ',', '.') }}</p>
-            </div>
         @endif
 
-        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="mb-6 grid grid-cols-4 gap-4">
+            <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
+                <p class="text-xs uppercase text-brand-600 dark:text-brand-400">Saldo Saat Ini</p>
+                <p class="mt-2 text-lg font-bold text-brand-700 dark:text-brand-300">Rp
+                    {{ number_format($user->saldo, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-brand-600 dark:text-brand-400">
+                    {{ $user->saldo_awal === null ? 'Saldo awal belum diatur' : 'Saldo awal: Rp ' . number_format($user->saldo_awal, 0, ',', '.') }}
+                </p>
+            </div>
             <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                 <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pemasukan</p>
                 <p class="mt-2 text-lg font-bold text-green-600 dark:text-green-400">Rp

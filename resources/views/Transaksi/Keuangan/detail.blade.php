@@ -56,9 +56,13 @@
         <form method="POST"
             action="{{ route('finansial.breakdown', $finansial->id) }}{{ ! $finansial->trip_id && $trip ? '?trip_id=' . $trip->id : '' }}"
             x-data="{
-                nominal: @js($activities->mapWithKeys(fn($a) => [(string) $a->id => (float) old('nominal.' . $a->id, $alokasi[$a->id] ?? 0)])),
+                nominal: @js($activities->mapWithKeys(function ($a) use ($alokasi) {
+                    $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
+                    $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
+                    return [(string) $a->id => number_format($num, 0, '', ',')];
+                })),
                 get total() {
-                    return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+                    return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(String(v).replace(/\D/g, '')) || 0), 0);
                 },
                 formatRupiah(value) {
                     return 'Rp ' + (value || 0).toLocaleString('id-ID');
@@ -88,10 +92,10 @@
                                 <td class="px-4 py-2">#{{ $activity->trip->id }} —
                                     {{ $activity->trip->lokasi ?? '-' }}</td>
                                 <td class="px-4 py-2">
-                                    <input type="number" step="0.01" min="0"
+                                    <input type="text" inputmode="numeric"
                                         name="nominal[{{ $activity->id }}]"
-                                        x-model.number="nominal[{{ $activity->id }}]"
-                                        value="{{ old('nominal.' . $activity->id, $alokasi[$activity->id] ?? '') }}"
+                                        x-model="nominal[{{ $activity->id }}]"
+                                        oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                                         placeholder="0"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
