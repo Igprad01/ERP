@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivitiesController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinansialController;
 use App\Http\Controllers\TripController;
 use Illuminate\Support\Facades\Route;
@@ -12,7 +13,7 @@ require __DIR__ . '/settings.php';
 
 // category
 Route::middleware('auth')->group(function () {
-    Route::view('dashboard', 'dashboard.index')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/category', [CategoryController::class, 'index'])->name('category');
     Route::get('/category/create', [CategoryController::class, 'create'])->name('category.create');
