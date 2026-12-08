@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FinansialRequest;
 use App\Models\Category;
 use App\Models\Finansial;
+use App\Models\Trip;
 use Illuminate\Http\Request;
 
 class FinansialController extends Controller
@@ -25,7 +26,7 @@ class FinansialController extends Controller
 
         return view('Transaksi.Keuangan.index', [
             'finansials' => $finansials,
-            'trips' => Finansial::tripOptions($user->id),
+            'trips' => Trip::options($user->id),
             'summary' => Finansial::summary($filter, $user->id),
             'user' => $user,
         ]);
@@ -82,7 +83,7 @@ class FinansialController extends Controller
 
         abort_unless($finansial->transaksi_type?->value === 'expense', 404);
 
-        $trips = $finansial->trip_id ? collect() : Finansial::tripOptions($request->user()->id);
+        $trips = $finansial->trip_id ? collect() : Trip::options($request->user()->id);
         $trip = $finansial->trip ?? $trips->firstWhere('id', (int) $request->query('trip_id'));
 
         $activities = $trip ? $trip->activities()->with('trip')->get() : collect();

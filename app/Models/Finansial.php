@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Enums\Status;
 use App\Enums\Enums\TransaksiType;
 use App\Enums\SharedEnum;
+use App\Models\Concerns\FiltersPeriode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,13 +14,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-use function PHPUnit\Framework\throwException;
-
-// selebihnya besok di fix kan untuk proses bisnis nya bagaimana ya biar cepet selesai dalam minggu ini dan go live
-
 class Finansial extends Model
 {
-    use SoftDeletes;
+    use FiltersPeriode, SoftDeletes;
 
     protected $table = 'finansials';
 
@@ -131,10 +128,17 @@ class Finansial extends Model
             ->with('category:id,nama', 'trip:id,lokasi')
             ->latest('transaksi_date')
             ->latest('id')
-            ->paginate(5)
-            ->withQueryString();
+            ->simplePaginate(5);
     }
-    // besok mengerjakan ini.
+
+    public static function exportRows(array $filter, int $userId)
+    {
+        return static::filtered($filter, $userId)
+            ->with('category:id,nama', 'trip:id,lokasi')
+            ->orderBy('transaksi_date')
+            ->orderBy('id')
+            ->get();
+    }
     public static function saldo(float $awalsaldo, int $userId)
     {
 
@@ -236,39 +240,19 @@ class Finansial extends Model
     {
         return [
             'categories' => Category::select('id', 'nama')->tipe('finansial')->orderBy('nama')->get(),
-            'trips' => self::tripOptions($userId),
+            'trips' => Trip::options($userId),
             'transaksiTypes' => [TransaksiType::INCOME, TransaksiType::EXPENSE],
             'statuss' => Status::status(),
-
         ];
     }
 
-    public static function tripOptions(int $userId)
+    public static function filtered(array $filter, int $userId)
     {
-        return Trip::where('user_id', $userId)
-            ->latest('tanggal_mulai')
-            ->get(['id', 'lokasi', 'tanggal_mulai', 'estimasi_anggaran']);
-    }
-
-    private static function filtered(array $filter, int $userId)
-    {
-        $query = static::query()->where('user_id', $userId);
-
-        if (! empty($filter['transaksi_type'])) {
-            $query->where('transaksi_type', $filter['transaksi_type']);
-        }
-        if (! empty($filter['trip_id'])) {
-            $query->where('trip_id', $filter['trip_id']);
-        }
-
-        if (! empty($filter['bulan'])) {
-            $query->whereMonth('transaksi_date', $filter['bulan'])
-                ->whereYear('transaksi_date', ! empty($filter['tahun']) ? $filter['tahun'] : now()->year);
-        } elseif (! empty($filter['tahun'])) {
-            $query->whereYear('transaksi_date', $filter['tahun']);
-        }
-
-        return $query;
+        return static::query()
+            ->where('user_id', $userId)
+            ->when(! empty($filter['transaksi_type']), fn ($q) => $q->where('transaksi_type', $filter['transaksi_type']))
+            ->when(! empty($filter['trip_id']), fn ($q) => $q->where('trip_id', $filter['trip_id']))
+            ->filterPeriode($filter, 'transaksi_date');
     }
 
     private function applySaldo(int $sign): void

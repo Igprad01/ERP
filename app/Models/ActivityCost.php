@@ -26,6 +26,6 @@ class ActivityCost extends Model
 
     public function activity(): BelongsTo
     {
-        return $this->belongsTo(activities::class, 'activity_id');
+        return $this->belongsTo(Activity::class, 'activity_id');
     }
 }
