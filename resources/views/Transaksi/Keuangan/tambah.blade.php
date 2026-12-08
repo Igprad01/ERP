@@ -155,13 +155,13 @@
                 </div>
             </div>
 
-            <div class="mt-8 flex items-center justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
+            <div class="mt-8 flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end dark:border-gray-800">
                 <a href="{{ route('finansial') }}"
-                    class="px-4 py-2 text-sm font-medium text-gray-600 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+                    class="w-full px-4 py-2 text-center text-sm font-medium text-gray-600 transition hover:text-gray-900 sm:w-auto dark:text-gray-400 dark:hover:text-white">
                     Batal
                 </a>
                 <button type="submit"
-                    class="cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600">
+                    class="w-full cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-center text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 sm:w-auto">
                     Simpan
                 </button>
             </div>

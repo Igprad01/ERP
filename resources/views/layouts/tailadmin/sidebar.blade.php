@@ -1,5 +1,5 @@
 <aside :class="sidebarToggle ? 'translate-x-0 xl:w-22.5' : '-translate-x-full rtl:translate-x-full'"
-    class="fixed top-0 left-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-auto border-r border-gray-200 bg-white px-5 transition-all duration-300 xl:static xl:translate-x-0 dark:border-gray-800 dark:bg-black"
+    class="print:hidden fixed top-0 left-0 z-9999 flex h-screen w-72.5 flex-col overflow-y-auto border-r border-gray-200 bg-white px-5 transition-all duration-300 xl:static xl:translate-x-0 dark:border-gray-800 dark:bg-black"
     @click.outside="if (window.innerWidth < 1280) sidebarToggle = false">
     <div :class="sidebarToggle ? 'justify-center' : 'justify-between'" class="flex items-center gap-2 pt-8 pb-7">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5" :class="sidebarToggle ? 'hidden' : ''">
@@ -62,7 +62,21 @@
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"/>',
-                        'items' => ['Laporan Stok', 'Laporan Keuangan'],
+                        'items' => [
+                            [
+                                'title' => 'Laporan Keuangan',
+                                'route' => 'laporan.keuangan',
+                            ],
+                            [
+                                'title' => 'Laporan Trip',
+                                'route' => 'laporan.trip',
+                            ],
+                            [
+                                'title' => 'Laporan Aktivitas',
+                                'route' => 'laporan.aktivitas',
+                            ],
+                            'Laporan Stok',
+                        ],
                     ],
                 ];
             @endphp
@@ -150,7 +164,7 @@
                                 <path d="M5 20c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5" stroke="currentColor" stroke-width="1.5"
                                     stroke-linecap="round" />
                             </svg>
-                            <span>Pengaturan</span>
+                            <span>Pengaturan Akun</span>
                         </a>
                     </li>
                 </ul>

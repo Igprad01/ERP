@@ -50,17 +50,16 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center justify-end gap-3 pt-4">
+            <div class="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:justify-end">
                 <a href="{{ route('category') }}"
-                    class="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800 transition">
+                    class="w-full rounded-lg px-4 py-2 text-center text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800 transition sm:w-auto">
                     Batal
                 </a>
                 <button type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-md hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition">
+                    class="w-full rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white shadow-md hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition sm:w-auto">
                     Update
                 </button>
             </div>
         </form>
-        @vite('resources/js/category.js')
     </x-card-table>
 </x-layouts::tailadmin>

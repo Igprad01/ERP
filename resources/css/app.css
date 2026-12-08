@@ -62,9 +62,11 @@
 
     --color-error-50: #fef3f2;
     --color-error-500: #f04438;
+    --color-error-600: #d92d20;
 
     --color-warning-50: #fffaeb;
     --color-warning-500: #f79009;
+    --color-warning-600: #dc6803;
 
     --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
     --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
@@ -150,4 +152,50 @@ select:focus[data-flux-control] {
 
 [x-cloak] {
     display: none !important;
+}
+
+/* Tabel jadi kartu bertumpuk di mobile (thead disembunyikan, label dari data-label) */
+@media (max-width: 767px) {
+    .table-stack {
+        min-width: 0;
+    }
+
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-stack tr {
+        margin-bottom: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--color-gray-200);
+        border-radius: 0.75rem;
+    }
+
+    .dark .table-stack tr {
+        border-color: var(--color-gray-700);
+    }
+
+    .table-stack td {
+        padding: 0.25rem 0;
+        border: 0;
+    }
+
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.125rem;
+        font-size: 0.6875rem;
+        line-height: 1rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--color-gray-400);
+    }
 }

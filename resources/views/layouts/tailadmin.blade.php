@@ -38,7 +38,7 @@
                 </div>
             </main>
 
-            <footer class="px-4 pb-6 md:px-6">
+            <footer class="print:hidden px-4 pb-6 md:px-6">
                 <p class="text-center text-sm text-gray-400 dark:text-gray-500">
                     {{ config('app.name', 'PERP') }} &copy; {{ date('Y') }} — Template TailAdmin, fitur menyusul.
                 </p>

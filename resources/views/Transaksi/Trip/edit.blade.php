@@ -157,13 +157,13 @@
                 @enderror
             </div>
 
-            <div class="flex items-center justify-end gap-3 mt-8 pt-4">
+            <div class="mt-8 flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:justify-end">
                 <a href="{{ route('trip') }}"
-                    class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+                    class="w-full px-4 py-2 text-center text-sm font-medium text-gray-600 transition hover:text-gray-900 sm:w-auto dark:text-gray-400 dark:hover:text-white">
                     Batal
                 </a>
                 <button type="submit"
-                    class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 cursor-pointer shadow-sm transition">
+                    class="w-full cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-center text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 sm:w-auto">
                     Simpan
                 </button>
             </div>

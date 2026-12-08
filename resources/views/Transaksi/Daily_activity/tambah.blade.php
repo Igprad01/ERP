@@ -44,7 +44,7 @@
             <input type="hidden" name="trip_id" value="{{ $trip->id }}">
             @if ($errors->any())
                 <div
-                    class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                    class="mb-4 rounded-xl bg-error-50 px-4 py-3 text-sm text-error-500 dark:bg-error-500/15 dark:text-error-500">
                     <ul class="list-disc space-y-1 pl-4">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -53,21 +53,13 @@
                 </div>
             @endif
 
-            <div class="mb-4 flex items-center justify-between">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Aktivitas Harian</h3>
-                <button type="button" id="btn-tambah-baris"
-                    class="flex items-center gap-1 rounded-lg border border-brand-500 px-3 py-1.5 text-xs font-medium text-brand-500 hover:bg-brand-50 dark:hover:bg-slate-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Tambah Baris
-                </button>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
-                    <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                <table class="table-stack w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                    <thead class="whitespace-nowrap bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                         <tr>
                             <th class="px-4 py-3 w-8">No</th>
                             <th class="px-4 py-3">Tanggal</th>
@@ -83,28 +75,28 @@
                     <tbody id="activity-rows" class="divide-y divide-gray-100 dark:divide-gray-700">
                         @foreach ($activities as $activity)
                             <tr class="activity-row">
-                                <td class="px-4 py-2 text-center text-xs text-gray-400">
+                                <td class="px-4 py-2 text-center text-xs text-gray-400" data-label="No">
                                     <span class="row-num">{{ $loop->iteration }}</span>
                                     <input type="hidden" name="id[]" value="{{ $activity->id }}">
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Tanggal">
                                     <input type="date" name="tanggal[]"
                                         value="{{ $activity->tanggal ?? $trip->tanggal_mulai->format('Y-m-d') }}"
                                         min="{{ $trip->tanggal_mulai->format('Y-m-d') }}"
                                         max="{{ $trip->tanggal_akhir->format('Y-m-d') }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Jam">
                                     <input type="time" name="waktu[]"
                                         value="{{ \Carbon\Carbon::parse($activity->waktu)->format('H:i') }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Nama Aktivitas">
                                     <input type="text" name="nama_aktivitas[]"
                                         value="{{ $activity->nama_aktivitas }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Prioritas">
                                     <select name="prioritas[]"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                         <option value="">— Pilih —</option>
@@ -115,7 +107,7 @@
                                         @endforeach
                                     </select>
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Status">
                                     <select name="status[]"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                         @foreach ($status as $s)
@@ -125,11 +117,12 @@
                                         @endforeach
                                     </select>
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2" data-label="Catatan">
                                     <input type="text" name="catatan[]" value="{{ $activity->catatan }}"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                 </td>
-                                <td class="px-4 py-2 text-right text-sm font-medium text-gray-900 dark:text-white">
+                                <td class="px-4 py-2 text-right text-sm font-medium text-gray-900 dark:text-white"
+                                    data-label="Biaya">
                                     {{ $activity->biaya !== null ? 'Rp ' . number_format($activity->biaya, 0, ',', '.') : '-' }}
                                 </td>
                                 <td class="px-4 py-2 text-center"></td>
@@ -150,24 +143,24 @@
                 <table>
                     <tbody>
                         <tr class="activity-row">
-                            <td class="px-4 py-2 text-center text-xs text-gray-400">
+                            <td class="px-4 py-2 text-center text-xs text-gray-400" data-label="No">
                                 <span class="row-num"></span>
                                 <input type="hidden" name="id[]" value="">
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Tanggal">
                                 <input type="date" name="tanggal[]" value="{{ $defaultTanggal }}"
                                     min="{{ $mulai }}" max="{{ $akhir }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Jam">
                                 <input type="time" name="waktu[]" value="{{ now()->format('H:i') }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Nama Aktivitas">
                                 <input type="text" name="nama_aktivitas[]" placeholder="Nama aktivitas..."
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Prioritas">
                                 <select name="prioritas[]"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                     <option value="">— Pilih —</option>
@@ -176,7 +169,7 @@
                                     @endforeach
                                 </select>
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Status">
                                 <select name="status[]" data-default="{{ $trip->status }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                     @foreach ($status as $s)
@@ -185,13 +178,14 @@
                                     @endforeach
                                 </select>
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-2" data-label="Catatan">
                                 <input type="text" name="catatan[]" placeholder="Catatan..."
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                             </td>
-                            <td class="px-4 py-2 text-right text-sm text-gray-400 dark:text-gray-500">-</td>
+                            <td class="px-4 py-2 text-right text-sm text-gray-400 dark:text-gray-500" data-label="Biaya">-
+                            </td>
                             <td class="px-4 py-2 text-center">
-                                <button type="button" class="btn-hapus-baris hidden text-red-400 hover:text-red-600">
+                                <button type="button" class="btn-hapus-baris hidden text-error-500 hover:text-error-600">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                         viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -204,9 +198,17 @@
                 </table>
             </template>
 
-            <div class="mt-4 flex justify-end">
+            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button" id="btn-tambah-baris"
+                    class="flex w-full items-center justify-center gap-1 rounded-lg border border-brand-500 px-3 py-2.5 text-sm font-medium text-brand-500 hover:bg-brand-50 sm:w-auto dark:hover:bg-slate-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Baris
+                </button>
                 <button type="submit"
-                    class="rounded-xl bg-brand-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">
+                    class="w-full rounded-xl bg-brand-500 px-6 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-600 sm:w-auto">
                     Simpan Aktivitas
                 </button>
             </div>
@@ -214,6 +216,3 @@
         @vite('resources/js/aktivitas.js')
     </x-card-table>
 </x-layouts::tailadmin>
-
-
-{{-- besok dikembangkan lagi mulai dari jam, kemudian status otomatis dari trip --}}

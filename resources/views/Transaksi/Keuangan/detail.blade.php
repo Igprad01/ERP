@@ -10,7 +10,7 @@
         </div>
 
         @if ($errors->any())
-            <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+            <div class="mb-4 rounded-xl bg-error-50 px-4 py-3 text-sm text-error-500 dark:bg-error-500/15 dark:text-error-500">
                 <ul class="list-disc space-y-1 pl-4">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -54,13 +54,15 @@
         </div>
 
         <form method="POST"
-            action="{{ route('finansial.breakdown', $finansial->id) }}{{ ! $finansial->trip_id && $trip ? '?trip_id=' . $trip->id : '' }}"
+            action="{{ route('finansial.breakdown', $finansial->id) }}{{ !$finansial->trip_id && $trip ? '?trip_id=' . $trip->id : '' }}"
             x-data="{
-                nominal: @js($activities->mapWithKeys(function ($a) use ($alokasi) {
-                    $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
-                    $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
-                    return [(string) $a->id => number_format($num, 0, '', ',')];
-                })),
+                nominal: @js(
+    $activities->mapWithKeys(function ($a) use ($alokasi) {
+        $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
+        $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
+        return [(string) $a->id => number_format($num, 0, '', ',')];
+    }),
+),
                 get total() {
                     return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(String(v).replace(/\D/g, '')) || 0), 0);
                 },
@@ -70,13 +72,13 @@
             }">
             @csrf
             @method('PUT')
-            @if (! $finansial->trip_id)
+            @if (!$finansial->trip_id)
                 <input type="hidden" name="trip_id" value="{{ $trip?->id }}">
             @endif
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
-                    <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                <table class="table-stack w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                    <thead class="whitespace-nowrap bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                         <tr>
                             <th class="px-4 py-3 w-8">No</th>
                             <th class="px-4 py-3">Aktivitas</th>
@@ -87,13 +89,12 @@
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                         @forelse ($activities as $activity)
                             <tr>
-                                <td class="px-4 py-2 text-center text-xs text-gray-400">{{ $loop->iteration }}</td>
-                                <td class="px-4 py-2">{{ $activity->nama_aktivitas }}</td>
-                                <td class="px-4 py-2">#{{ $activity->trip->id }} —
+                                <td class="px-4 py-2 text-center text-xs text-gray-400" data-label="No">{{ $loop->iteration }}</td>
+                                <td class="px-4 py-2" data-label="Aktivitas">{{ $activity->nama_aktivitas }}</td>
+                                <td class="px-4 py-2" data-label="Trip">#{{ $activity->trip->id }} —
                                     {{ $activity->trip->lokasi ?? '-' }}</td>
-                                <td class="px-4 py-2">
-                                    <input type="text" inputmode="numeric"
-                                        name="nominal[{{ $activity->id }}]"
+                                <td class="px-4 py-2" data-label="Nominal (Rp)">
+                                    <input type="text" inputmode="numeric" name="nominal[{{ $activity->id }}]"
                                         x-model="nominal[{{ $activity->id }}]"
                                         oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                                         placeholder="0"
@@ -114,17 +115,20 @@
             <div
                 class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
                 <p class="text-sm text-gray-500 dark:text-gray-400">Total Rincian:
-                    <span class="text-lg font-bold text-gray-900 dark:text-white"
-                        x-text="formatRupiah(total)">Rp 0</span>
+                    <span class="text-lg font-bold text-gray-900 dark:text-white" x-text="formatRupiah(total)">Rp
+                        0</span>
                 </p>
-                <div class="flex items-center gap-3">
+                <div class="flex w-full items-center gap-3 sm:w-auto">
                     <a href="{{ route('finansial') }}"
-                        class="px-4 py-2 text-sm font-medium text-gray-600 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Batal</a>
+                        class="flex-1 px-4 py-2 text-center text-sm font-medium text-gray-600 transition hover:text-gray-900 sm:flex-none dark:text-gray-400 dark:hover:text-white">Batal</a>
                     <button type="submit"
-                        class="cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600">
+                        class="flex-1 cursor-pointer rounded-lg bg-brand-500 px-5 py-2.5 text-center text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 sm:flex-none">
                         Simpan
                     </button>
                 </div>
+            </div>
+            <div class="mt-4">
+                {{-- disini pagination --}}
             </div>
         </form>
     </x-card-table>

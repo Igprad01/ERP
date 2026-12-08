@@ -1,9 +1,9 @@
-<header x-data="{ menuToggle: false }"
-    class="sticky top-0 z-999 flex w-full border-gray-200 bg-blue-200 xl:border-b dark:border-gray-800 dark:bg-gray-900">
+<header
+    class="print:hidden sticky top-0 z-999 flex w-full border-gray-200 bg-white xl:border-b dark:border-gray-800 dark:bg-gray-900">
     <div class="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
         <div
             class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:py-4 xl:justify-normal xl:border-b-0 xl:px-0 dark:border-gray-800">
-            <buttonz
+            <button type="button"
                 :class="sidebarToggle ? 'bg-gray-100 xl:bg-transparent dark:bg-gray-800 dark:xl:bg-transparent' : ''"
                 class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 xl:h-11 xl:w-11 xl:border dark:border-gray-800 dark:text-gray-400"
                 @click.stop="sidebarToggle = !sidebarToggle" aria-label="Toggle sidebar">
@@ -25,7 +25,7 @@
                         d="M6.21967 7.28131C5.92678 6.98841 5.92678 6.51354 6.21967 6.22065C6.51256 5.92775 6.98744 5.92775 7.28033 6.22065L11.999 10.9393L16.7176 6.22078C17.0105 5.92789 17.4854 5.92788 17.7782 6.22078C18.0711 6.51367 18.0711 6.98855 17.7782 7.28144L13.0597 12L17.7782 16.7186C18.0711 17.0115 18.0711 17.4863 17.7782 17.7792C17.4854 18.0721 17.0105 18.0721 16.7176 17.7792L11.999 13.0607L7.28033 17.7794C6.98744 18.0722 6.51256 18.0722 6.21967 17.7794C5.92678 17.4865 5.92678 17.0116 6.21967 16.7187L10.9384 12L6.21967 7.28131Z"
                         fill="" />
                 </svg>
-            </buttonz>
+            </button>
 
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 xl:hidden">
                 <span
@@ -33,24 +33,13 @@
                 <span class="text-lg font-semibold text-gray-900 dark:text-white">PERP</span>
             </a>
 
-            <button
-                class="hidden h-11 w-11 items-center justify-center rounded-lg border border-gray-200 text-gray-500 xl:hidden dark:border-gray-800 dark:text-gray-400"
-                @click="menuToggle = !menuToggle" aria-label="Toggle menu">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path d="M2.5 5h15M2.5 10h15M2.5 15h15" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" />
-                </svg>
-            </button>
-
             <div class="hidden xl:block">
                 <h1 class="text-lg font-semibold text-gray-900 dark:text-white">{{ $title ?? 'Dashboard' }}</h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400">Selamat datang kembali,
                     {{ auth()->user()->name ?? 'Admin' }}</p>
             </div>
 
-            <div :class="menuToggle ? 'flex' : 'hidden'"
-                class="w-full flex-col items-center gap-4 xl:ml-auto xl:w-auto xl:flex xl:flex-row xl:justify-end">
+            <div class="ml-auto flex items-center gap-2 xl:gap-4">
                 <button @click="darkMode = !darkMode" aria-label="Toggle dark mode"
                     class="flex size-10 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/5">
                     <svg x-show="!darkMode" width="20" height="20" viewBox="0 0 24 24" fill="none"
