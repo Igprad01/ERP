@@ -4,6 +4,9 @@ use App\Http\Controllers\ActivitiesController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinansialController;
+use App\Http\Controllers\LaporanAktivitasController;
+use App\Http\Controllers\LaporanKeuanganController;
+use App\Http\Controllers\LaporanTripController;
 use App\Http\Controllers\TripController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,4 +49,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/finansial/detail/{id}', [FinansialController::class, 'saveBreakdown'])->name('finansial.breakdown');
     Route::put('/finansial/update/{id}', [FinansialController::class, 'update'])->name('finansial.update');
     Route::delete('/finansial/delete/{id}', [FinansialController::class, 'destroy'])->name('finansial.destroy');
+
+    // laporan
+    Route::get('/laporan/keuangan', [LaporanKeuanganController::class, 'index'])->name('laporan.keuangan');
+    Route::get('/laporan/keuangan/export', [LaporanKeuanganController::class, 'export'])->name('laporan.keuangan.export');
+    Route::get('/laporan/trip', [LaporanTripController::class, 'index'])->name('laporan.trip');
+    Route::get('/laporan/trip/export', [LaporanTripController::class, 'export'])->name('laporan.trip.export');
+    Route::get('/laporan/aktivitas', [LaporanAktivitasController::class, 'index'])->name('laporan.aktivitas');
+    Route::get('/laporan/aktivitas/export', [LaporanAktivitasController::class, 'export'])->name('laporan.aktivitas.export');
 });
