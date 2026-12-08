@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\PengaturanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
-    Route::livewire('settings/profile', 'pages::settings.profile')->name('profile.edit');
+    Route::get('settings/profile', [PengaturanController::class, 'edit'])->name('profile.edit');
+    Route::put('settings/profile', [PengaturanController::class, 'update'])->name('profile.update');
+    Route::put('settings/profile/password', [PengaturanController::class, 'updatePassword'])->name('profile.password');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
