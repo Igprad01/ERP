@@ -15,6 +15,7 @@
         <nav x-data="{ selected: 'Dashboard' }">
             <div>
                 <ul class="mb-6 flex flex-col gap-1">
+                    @if (auth()->user()?->canView('dashboard'))
                     <li>
                         <a href="{{ route('dashboard') }}"
                             class="menu-item group {{ request()->routeIs('dashboard') ? 'menu-item-active' : 'menu-item-inactive' }}">
@@ -28,6 +29,7 @@
                             <span :class="sidebarToggle ? 'xl:hidden' : ''">Dashboard</span>
                         </a>
                     </li>
+                    @endif
                 </ul>
             </div>
 
@@ -40,6 +42,7 @@
                             [
                                 'title' => 'Kategori',
                                 'route' => 'category',
+                                'permission' => 'kategori',
                             ],
                         ],
                     ],
@@ -49,10 +52,12 @@
                             [
                                 'title' => 'Trips',
                                 'route' => 'trip',
+                                'permission' => 'trip',
                             ],
                             [
                                 'title' => 'Keuangan',
                                 'route' => 'finansial',
+                                'permission' => 'keuangan',
                             ],
                         ],
                     ],
@@ -66,14 +71,17 @@
                             [
                                 'title' => 'Laporan Keuangan',
                                 'route' => 'laporan.keuangan',
+                                'permission' => 'laporan',
                             ],
                             [
                                 'title' => 'Laporan Trip',
                                 'route' => 'laporan.trip',
+                                'permission' => 'laporan',
                             ],
                             [
                                 'title' => 'Laporan Aktivitas',
                                 'route' => 'laporan.aktivitas',
+                                'permission' => 'laporan',
                             ],
                             'Laporan Stok',
                         ],
@@ -82,6 +90,12 @@
             @endphp
 
             @foreach ($menuGroups as $group => $data)
+                @php
+                    $visibleItems = collect($data['items'])->filter(
+                        fn ($item) => is_string($item) || auth()->user()?->canView($item['permission'] ?? ''),
+                    );
+                @endphp
+                @if ($visibleItems->isNotEmpty())
                 <div x-data="{ open: false }" class="mb-1">
 
                     {{-- Menu Group --}}
@@ -119,7 +133,7 @@
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 -translate-y-1" class="mt-1 flex flex-col gap-1 pl-[34px]"
                         :class="sidebarToggle ? 'xl:hidden' : ''" style="display: none;">
-                        @foreach ($data['items'] as $item)
+                        @foreach ($visibleItems as $item)
                             <li>
                                 @if (is_array($item))
                                     <a href="{{ route($item['route']) }}"
@@ -147,6 +161,7 @@
                     </ul>
 
                 </div>
+                @endif
             @endforeach
             <div>
                 <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
@@ -169,6 +184,49 @@
                     </li>
                 </ul>
             </div>
+
+            @if (auth()->user()?->canView('akun') || auth()->user()?->canView('role'))
+                <div>
+                    <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
+                        <span :class="sidebarToggle ? 'xl:hidden' : ''">Administrator</span>
+                    </h3>
+                    <ul class="mb-6 flex flex-col gap-1" :class="sidebarToggle ? 'xl:hidden' : ''">
+                        @if (auth()->user()?->canView('akun'))
+                            <li>
+                                <a href="{{ route('akun') }}"
+                                    class="menu-item group {{ request()->routeIs('akun', 'akun.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
+                                    <svg class="{{ request()->routeIs('akun', 'akun.*') ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
+                                        width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                                        <path d="M2.5 20c1.1-3 3.5-4.7 6.5-4.7s5.4 1.7 6.5 4.7" stroke="currentColor"
+                                            stroke-width="1.5" stroke-linecap="round" />
+                                        <path d="M18 8v6m3-3h-6" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    <span>Kelola Akun</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (auth()->user()?->canView('role'))
+                            <li>
+                                <a href="{{ route('role') }}"
+                                    class="menu-item group {{ request()->routeIs('role', 'role.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
+                                    <svg class="{{ request()->routeIs('role', 'role.*') ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
+                                        width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke="currentColor"
+                                            stroke-width="1.5" stroke-linejoin="round" />
+                                        <path d="M9.5 12l1.8 1.8 3.5-3.6" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <span>Kelola Role</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            @endif
         </nav>
     </div>
 

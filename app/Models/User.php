@@ -46,6 +46,11 @@ class User extends Authenticatable implements PasskeyUser
         return $this->belongsTo(Role::class);
     }
 
+    public function canView(string $permission): bool
+    {
+        return $this->role?->allows($permission) ?? false;
+    }
+
     public function finansials(): HasMany
     {
         return $this->hasMany(Finansial::class);
