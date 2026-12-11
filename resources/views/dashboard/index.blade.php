@@ -1,21 +1,15 @@
 <x-layouts::tailadmin title="Dashboard">
-    <div class="mb-6">
-        <h1 class="text-xl font-bold text-gray-800 dark:text-white">Dashboard</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $user->name }} &mdash; ringkasan
-            {{ now()->locale('id')->isoFormat('MMMM YYYY') }}</p>
-    </div>
-
     <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
-            <p class="text-xs uppercase text-brand-600 dark:text-brand-400">Saldo Saat Ini</p>
-            <p class="mt-2 text-lg font-bold text-brand-700 dark:text-brand-300">Rp
+        <div class="rounded-xl border border-brand-200 bg-blue-500 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
+            <p class="text-xs uppercase text-white dark:text-brand-400">Saldo Saat Ini</p>
+            <p class="mt-2 text-lg font-bold text-white dark:text-brand-300">Rp
                 {{ number_format($user->saldo, 0, ',', '.') }}</p>
-            <p class="mt-1 text-xs text-brand-600 dark:text-brand-400">Saldo awal: Rp
+            <p class="mt-1 text-xs text-white dark:text-brand-400">Saldo awal: Rp
                 {{ number_format($user->saldo_awal ?? 0, 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+        <div class="rounded-xl border border-gray-200 bg-success-500 p-4 dark:border-gray-700">
             <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pemasukan Bulan Ini</p>
-            <p class="mt-2 text-lg font-bold text-success-600 dark:text-success-500">Rp
+            <p class="mt-2 text-lg font-bold text-white dark:text-success-500">Rp
                 {{ number_format($summary['income'], 0, ',', '.') }}</p>
         </div>
         <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
