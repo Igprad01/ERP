@@ -20,8 +20,15 @@ class DatabaseSeeder extends Seeder
         // 1. Buat role Admin jika belum ada
         $adminRole = Role::firstOrCreate(
             ['name' => 'Admin'],
-            ['deskripsi' => 'Administrator dengan akses penuh ke seluruh modul sistem.']
+            [
+                'deskripsi' => 'Administrator dengan akses penuh ke seluruh modul sistem.',
+                'permissions' => array_keys(Role::PERMISSIONS),
+            ]
         );
+
+        if ($adminRole->permissions === null) {
+            $adminRole->update(['permissions' => array_keys(Role::PERMISSIONS)]);
+        }
 
         // 2. Buat akun User Admin untuk login
         User::updateOrCreate(
