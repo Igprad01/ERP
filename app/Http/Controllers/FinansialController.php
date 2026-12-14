@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Enums\Status;
+use App\Enums\Enums\TransaksiType;
 use App\Http\Requests\FinansialRequest;
 use App\Models\Category;
 use App\Models\Finansial;
@@ -89,7 +91,16 @@ class FinansialController extends Controller
         $activities = $trip ? $trip->activities()->with('trip')->get() : collect();
         $alokasi = $finansial->activityCosts()->pluck('nominal', 'activity_id');
 
-        return view('Transaksi.Keuangan.detail', compact('finansial', 'trips', 'trip', 'activities', 'alokasi'));
+        $estimasiTrip = $trip?->estimasi_anggaran !== null ? (float) $trip->estimasi_anggaran : null;
+        $realisasiLain = $trip
+            ? (float) $trip->finansials()
+                ->where('transaksi_type', TransaksiType::EXPENSE->value)
+                ->where('status', Status::Done->value)
+                ->where('id', '!=', $finansial->id)
+                ->sum('total_cost')
+            : 0.0;
+
+        return view('Transaksi.Keuangan.detail', compact('finansial', 'trips', 'trip', 'activities', 'alokasi', 'estimasiTrip', 'realisasiLain'));
     }
 
     public function saveBreakdown(FinansialRequest $request, $id)

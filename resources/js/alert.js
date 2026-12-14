@@ -38,7 +38,9 @@ class AlertMaster {
         const item = document.createElement("div");
         item.className =
             "pointer-events-auto flex items-start gap-3 w-full p-4 rounded-xl shadow-xl border border-gray-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md transform transition-all duration-300 translate-y-[-10px] opacity-0 text-sm font-medium text-gray-800 dark:text-gray-100";
-        item.innerHTML = `${icon(type)}<div class="flex-1 text-sm leading-relaxed">${message}</div><button type="button" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button>`;
+        item.innerHTML = `${icon(type)}<div data-alert-msg class="flex-1 text-sm leading-relaxed"></div><button type="button" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button>`;
+        item.querySelector("[data-alert-msg]").textContent = message;
+
         box(
             "global-toast-container",
             "fixed top-5 right-5 z-[99999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4",
@@ -81,10 +83,16 @@ class AlertMaster {
         backdrop.className =
             "fixed inset-0 bg-gray-900/60 backdrop-blur-xs transition-opacity duration-200 opacity-0 flex items-center justify-center p-4";
         backdrop.innerHTML = `<div class="w-full max-w-md transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-6 text-left shadow-2xl transition-all duration-200 scale-95 opacity-0 border border-gray-100 dark:border-slate-800">
-            <div class="flex items-center gap-3"><div class="p-2.5 rounded-xl ${type === "danger" ? "bg-rose-50 dark:bg-rose-950/50" : "bg-blue-50 dark:bg-blue-950/50"}">${icon(type)}</div><h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white">${title}</h3></div>
-            <div class="mt-3 text-sm text-gray-600 dark:text-slate-300 leading-relaxed">${text}</div>
-            <div class="mt-6 flex justify-end gap-3"><button type="button" id="alert-cancel-btn" class="rounded-xl px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer">${cancelText}</button><button type="button" id="alert-confirm-btn" class="rounded-xl px-4 py-2 text-sm font-medium shadow-md transition cursor-pointer ${type === "danger" ? "bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20" : "bg-brand-500 hover:bg-brand-600 text-white shadow-brand-500/20"}">${confirmText}</button></div>
+            <div class="flex items-center gap-3"><div class="p-2.5 rounded-xl ${type === "danger" ? "bg-rose-50 dark:bg-rose-950/50" : "bg-blue-50 dark:bg-blue-950/50"}">${icon(type)}</div><h3 data-alert-title class="text-base font-semibold leading-6 text-gray-900 dark:text-white"></h3></div>
+            <div data-alert-text class="mt-3 text-sm text-gray-600 dark:text-slate-300 leading-relaxed"></div>
+            <div class="mt-6 flex justify-end gap-3"><button type="button" id="alert-cancel-btn" class="rounded-xl px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"></button><button type="button" id="alert-confirm-btn" class="rounded-xl px-4 py-2 text-sm font-medium shadow-md transition cursor-pointer ${type === "danger" ? "bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20" : "bg-brand-500 hover:bg-brand-600 text-white shadow-brand-500/20"}"></button></div>
         </div>`;
+
+        backdrop.querySelector("[data-alert-title]").textContent = title;
+        backdrop.querySelector("[data-alert-text]").textContent = text;
+        backdrop.querySelector("#alert-cancel-btn").textContent = cancelText;
+        backdrop.querySelector("#alert-confirm-btn").textContent = confirmText;
+
         box("global-modal-container", "relative z-[99999]").appendChild(
             backdrop,
         );
@@ -113,22 +121,41 @@ const Alert = new AlertMaster();
 window.Alert = Alert;
 
 const settings = (el, fallback) => ({
-    title: el.getAttribute('data-confirm-title') || fallback.title,
-    text: el.getAttribute('data-confirm')?.trim() || fallback.text,
-    confirmText: el.getAttribute('data-confirm-btn') || fallback.confirmText,
-    type: el.getAttribute('data-confirm-type') || fallback.type,
+    title: el.getAttribute("data-confirm-title") || fallback.title,
+    text: el.getAttribute("data-confirm")?.trim() || fallback.text,
+    confirmText: el.getAttribute("data-confirm-btn") || fallback.confirmText,
+    type: el.getAttribute("data-confirm-type") || fallback.type,
 });
 
 const CONFIRM = {
-    delete: { title: 'Konfirmasi Hapus Data', text: 'Data yang dihapus tidak dapat dipulihkan kembali. Anda yakin?', confirmText: 'Ya, Hapus', type: 'danger' },
-    logout: { title: 'Konfirmasi Logout', text: 'Apakah Anda ingin keluar dari aplikasi?', confirmText: 'Ya, Keluar', type: 'danger' },
-    save: { title: 'Konfirmasi Simpan Data', text: 'Apakah data yang diisi sudah benar dan ingin disimpan?', confirmText: 'Simpan', type: 'info' },
+    delete: {
+        title: "Konfirmasi Hapus Data",
+        text: "Data yang dihapus tidak dapat dipulihkan kembali. Anda yakin?",
+        confirmText: "Ya, Hapus",
+        type: "danger",
+    },
+    logout: {
+        title: "Konfirmasi Logout",
+        text: "Apakah Anda ingin keluar dari aplikasi?",
+        confirmText: "Ya, Keluar",
+        type: "danger",
+    },
+    save: {
+        title: "Konfirmasi Simpan Data",
+        text: "Apakah data yang diisi sudah benar dan ingin disimpan?",
+        confirmText: "Simpan",
+        type: "info",
+    },
 };
 
 const actionType = (form) => {
-    const action = (form.getAttribute('action') ?? '').toLowerCase();
-    if (form.querySelector('input[name="_method"][value="DELETE"]') || /delete|destroy/.test(action)) return 'delete';
-    return /logout|sign-?out/.test(action) ? 'logout' : 'save';
+    const action = (form.getAttribute("action") ?? "").toLowerCase();
+    if (
+        form.querySelector('input[name="_method"][value="DELETE"]') ||
+        /delete|destroy/.test(action)
+    )
+        return "delete";
+    return /logout|sign-?out/.test(action) ? "logout" : "save";
 };
 
 document.addEventListener("DOMContentLoaded", () => {

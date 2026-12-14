@@ -19,7 +19,7 @@
             </div>
         @endif
 
-        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
             <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                 <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Status</p>
                 <p class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
@@ -47,7 +47,12 @@
                 @endif
             </div>
             <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Nominal Utama</p>
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Estimasi Trip</p>
+                <p class="mt-2 text-lg font-bold text-gray-900 dark:text-white">
+                    {{ $estimasiTrip !== null ? 'Rp ' . number_format($estimasiTrip, 0, ',', '.') : '-' }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Total Pengeluaran</p>
                 <p class="mt-2 text-lg font-bold text-brand-600 dark:text-brand-400">
                     Rp {{ number_format($finansial->total_cost, 0, ',', '.') }}</p>
             </div>
@@ -65,6 +70,17 @@
 ),
                 get total() {
                     return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(String(v).replace(/\D/g, '')) || 0), 0);
+                },
+                get sisa() {
+                    return Math.max(0, {{ (float) $estimasiTrip }} - {{ (float) $realisasiLain }} - this.total);
+                },
+                alokasiSisa(id) {
+                    if (this.sisa <= 0) {
+                        return;
+                    }
+
+                    const current = parseFloat(String(this.nominal[id] ?? '0').replace(/\D/g, '')) || 0;
+                    this.nominal[id] = String(current + this.sisa).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
                 },
                 formatRupiah(value) {
                     return 'Rp ' + (value || 0).toLocaleString('id-ID');
@@ -99,6 +115,11 @@
                                         oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                                         placeholder="0"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                    <button type="button" x-on:click="alokasiSisa('{{ $activity->id }}')"
+                                        x-show="sisa > 0" x-cloak
+                                        class="mt-1 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">
+                                        Alokasikan sisa estimasi
+                                    </button>
                                 </td>
                             </tr>
                         @empty
@@ -114,10 +135,18 @@
 
             <div
                 class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-gray-800">
-                <p class="text-sm text-gray-500 dark:text-gray-400">Total Rincian:
-                    <span class="text-lg font-bold text-gray-900 dark:text-white" x-text="formatRupiah(total)">Rp
-                        0</span>
-                </p>
+                <div class="space-y-1 text-sm text-gray-500 dark:text-gray-400">
+                    <p>Total Rincian (menjadi pengeluaran transaksi):
+                        <span class="text-lg font-bold text-gray-900 dark:text-white" x-text="formatRupiah(total)">Rp
+                            0</span>
+                    </p>
+                    <p x-show="sisa > 0">Sisa estimasi trip:
+                        <span class="font-semibold text-gray-900 dark:text-white" x-text="formatRupiah(sisa)">Rp 0</span>
+                    </p>
+                    <p x-show="sisa === 0" x-cloak class="text-green-600 dark:text-green-400">
+                        Realisasi sudah mencapai estimasi trip.
+                    </p>
+                </div>
                 <div class="flex w-full items-center gap-3 sm:w-auto">
                     <a href="{{ route('finansial') }}"
                         class="flex-1 px-4 py-2 text-center text-sm font-medium text-gray-600 transition hover:text-gray-900 sm:flex-none dark:text-gray-400 dark:hover:text-white">Batal</a>

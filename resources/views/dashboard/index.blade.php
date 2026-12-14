@@ -7,17 +7,17 @@
             <p class="mt-1 text-xs text-white dark:text-brand-400">Saldo awal: Rp
                 {{ number_format($user->saldo_awal ?? 0, 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-success-500 p-4 dark:border-gray-700">
+        <div class="rounded-xl border border-gray-200 bg-success-500 p-4 dark:border-brand-500/30 dark:bg-brand-500/10">
             <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pemasukan Bulan Ini</p>
             <p class="mt-2 text-lg font-bold text-white dark:text-success-500">Rp
                 {{ number_format($summary['income'], 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-            <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Pengeluaran Bulan Ini</p>
-            <p class="mt-2 text-lg font-bold text-error-500">Rp
+        <div class="rounded-xl border border-gray-200 bg-red-500 p-4 dark:border-gray-700 dark:bg-brand-500/10">
+            <p class="text-xs uppercase text-white dark:text-red-400">Pengeluaran Bulan Ini</p>
+            <p class="mt-2 text-lg font-bold text-white dark:text-red-400">Rp
                 {{ number_format($summary['expense'], 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+        <div class="rounded-xl border border-gray-500 bg-gray-500 p-4 dark:border-gray-700">
             <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Selisih Bulan Ini</p>
             <p class="mt-2 text-lg font-bold text-gray-900 dark:text-white">Rp
                 {{ number_format($summary['balance'], 0, ',', '.') }}</p>

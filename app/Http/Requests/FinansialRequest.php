@@ -81,46 +81,74 @@ class FinansialRequest extends FormRequest
 
     public function withValidator(Validator $validator): void
     {
-        if (! $this->routeIs('finansial.breakdown')) {
+        $validator->after(function (Validator $validator) {
+            if ($this->routeIs('finansial.breakdown')) {
+                $this->validateBreakdown($validator);
+
+                return;
+            }
+
+            if ($this->routeIs('finansial.update')) {
+                $this->validateUpdate($validator);
+            }
+        });
+    }
+
+    private function validateBreakdown(Validator $validator): void
+    {
+        $finansial = $this->user()->finansials()->find($this->route('id'));
+
+        if (! $finansial) {
             return;
         }
 
-        $validator->after(function (Validator $validator) {
-            $finansial = $this->user()->finansials()->find($this->route('id'));
+        $tripId = $finansial->trip_id ?: $this->input('trip_id');
 
-            if (! $finansial) {
-                return;
+        if (! $tripId) {
+            $validator->errors()->add('trip_id', 'Pilih trip terlebih dahulu');
+
+            return;
+        }
+
+        $trip = $finansial->trip
+            ?? Trip::where('user_id', $this->user()->id)->find($tripId);
+        $tripActivities = $trip ? $trip->activities()->pluck('id')->all() : [];
+
+        foreach ($this->input('nominal', []) as $activityId => $value) {
+            if (! in_array((int) $activityId, $tripActivities, true)) {
+                $validator->errors()->add('nominal.' . $activityId, 'Aktivitas tidak valid');
             }
+        }
+    }
 
-            $tripId = $finansial->trip_id ?: $this->input('trip_id');
+    private function validateUpdate(Validator $validator): void
+    {
+        $finansial = $this->user()->finansials()->find($this->route('id'));
 
-            if (! $tripId) {
-                $validator->errors()->add('trip_id', 'Pilih trip terlebih dahulu');
+        if (! $finansial) {
+            return;
+        }
 
-                return;
-            }
+        $totalRincian = (float) $finansial->activityCosts()->sum('nominal');
 
-            $trip = $finansial->trip
-                ?? Trip::where('user_id', $this->user()->id)->find($tripId);
-            $tripActivities = $trip ? $trip->activities()->pluck('id')->all() : [];
+        if ($totalRincian <= 0) {
+            return;
+        }
 
-            $totalBagi = 0.0;
+        if (abs((float) $this->input('total_cost') - $totalRincian) > 0.009) {
+            $validator->errors()->add(
+                'total_cost',
+                'Nominal utama mengikuti total rincian aktivitas (Rp ' . number_format($totalRincian, 0, ',', '.') . '). Ubah lewat halaman detail keuangan.'
+            );
+        }
 
-            foreach ($this->input('nominal', []) as $activityId => $value) {
-                if (! in_array((int) $activityId, $tripActivities, true)) {
-                    $validator->errors()->add('nominal.' . $activityId, 'Aktivitas tidak valid');
-                }
+        if ((int) $this->input('trip_id') !== (int) $finansial->trip_id) {
+            $validator->errors()->add('trip_id', 'Hapus rincian aktivitas sebelum mengganti trip');
+        }
 
-                $totalBagi += (float) $value;
-            }
-
-            if ($totalBagi > (float) $finansial->total_cost) {
-                $validator->errors()->add(
-                    'nominal',
-                    'Total rincian (Rp ' . number_format($totalBagi, 0, ',', '.') . ') tidak boleh melebihi nominal utama (Rp ' . number_format((float) $finansial->total_cost, 0, ',', '.') . ')'
-                );
-            }
-        });
+        if ($this->input('transaksi_type') !== 'expense') {
+            $validator->errors()->add('transaksi_type', 'Hapus rincian aktivitas sebelum mengubah tipe transaksi');
+        }
     }
 
     public function messages(): array

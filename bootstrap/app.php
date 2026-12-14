@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth_login' => \App\Http\Middleware\auth_login::class,
             'permission' => \App\Http\Middleware\EnsurePermission::class,
         ]);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

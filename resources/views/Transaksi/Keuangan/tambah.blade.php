@@ -142,12 +142,15 @@
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nominal
                             (Rp)</label>
                         <input type="text" inputmode="numeric" name="total_cost" id="total_cost"
-                            x-ref="total_cost" x-bind:readonly="type === 'expense' && tripId !== ''"
+                            x-ref="total_cost"
                             value="{{ old('total_cost') ? number_format((float) str_replace(',', '', old('total_cost')), 0, '', ',') : '' }}"
                             oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                             placeholder="0"
-                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition read-only:bg-gray-100 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:read-only:bg-gray-800"
+                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             required>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                            Terisi otomatis dari estimasi trip. Setelah rincian aktivitas disimpan, nominal ini menjadi total pengeluaran.
+                        </p>
                         @error('total_cost')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror

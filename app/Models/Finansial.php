@@ -211,10 +211,21 @@ class Finansial extends Model
     public static function saveBreakdown(self $finansial, array $nominal): void
     {
         DB::transaction(function () use ($finansial, $nominal) {
-            $finansial->applySaldo(-1);
-            $finansial->activityCosts()->delete();
+            $total = 0.0;
 
-            $total = 0;
+            foreach ($nominal as $activityId => $value) {
+                $value = (float) $value;
+
+                if ($value <= 0) {
+                    continue;
+                }
+
+                $total += $value;
+            }
+
+            $selisih = $total - (float) $finansial->total_cost;
+
+            $finansial->activityCosts()->delete();
 
             foreach ($nominal as $activityId => $value) {
                 $value = (float) $value;
@@ -227,12 +238,13 @@ class Finansial extends Model
                     'activity_id' => $activityId,
                     'nominal' => $value,
                 ]);
-
-                $total += $value;
             }
 
-            $finansial->update(['total_cost' => $total]);
-            $finansial->applySaldo(1);
+            if ($total > 0) {
+                $finansial->update(['total_cost' => $total]);
+            }
+
+            $finansial->applySaldoDelta($selisih);
         });
     }
 
@@ -253,6 +265,34 @@ class Finansial extends Model
             ->when(! empty($filter['transaksi_type']), fn ($q) => $q->where('transaksi_type', $filter['transaksi_type']))
             ->when(! empty($filter['trip_id']), fn ($q) => $q->where('trip_id', $filter['trip_id']))
             ->filterPeriode($filter, 'transaksi_date');
+    }
+
+    private function applySaldoDelta(float $delta): void
+    {
+        if ($delta == 0.0 || $this->status !== Status::Done || ! $this->user_id) {
+            return;
+        }
+
+        $user = User::whereKey($this->user_id)->lockForUpdate()->first();
+
+        if (! $user) {
+            return;
+        }
+
+        $tipe = $this->transaksi_type?->value;
+
+        if ($tipe === TransaksiType::EXPENSE->value && $delta > 0 && (float) $user->saldo < $delta) {
+            throw ValidationException::withMessages(['total_cost' => 'Saldo tidak mencukupi']);
+        }
+
+        switch ($tipe) {
+            case 'income':
+                $user->increment('saldo', $delta);
+                break;
+            case 'expense':
+                $user->decrement('saldo', $delta);
+                break;
+        }
     }
 
     private function applySaldo(int $sign): void

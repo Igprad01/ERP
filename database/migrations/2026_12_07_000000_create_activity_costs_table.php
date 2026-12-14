@@ -22,7 +22,7 @@ return new class extends Migration
             DB::table('activity_costs')->insertUsing(
                 ['finansial_id', 'activity_id', 'nominal', 'created_at', 'updated_at'],
                 DB::table('finansials')
-                    ->selectRaw('id, activity_id, total_cost, NOW(), NOW()')
+                    ->selectRaw('id, activity_id, total_cost, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP')
                     ->whereNotNull('activity_id')
                     ->whereNull('deleted_at')
             );

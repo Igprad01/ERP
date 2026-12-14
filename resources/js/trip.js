@@ -12,6 +12,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!inputLokasi || !mapElement) return;
 
+    const escapeHtml = (str) =>
+        String(str ?? "").replace(
+            /[&<>"']/g,
+            (char) =>
+                ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;",
+                })[char],
+        );
+
     let isMapVisible = false;
     let googleMap = null;
     let googleMarker = null;
@@ -90,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         mapInitialized = true;
     }
+
     function loadLeaflet() {
         if (!document.getElementById("leaflet-css")) {
             const link = document.createElement("link");
@@ -201,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Reverse Geocoding (Koordinat -> Nama Tempat) tanpa API Key
     function reverseGeocodeOSM(lat, lng) {
         fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
         )
             .then((res) => res.json())
             .then((data) => {
@@ -265,21 +279,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let html = "";
         results.forEach((item) => {
-            const title = item.name || item.display_name.split(",")[0];
-            const address = item.display_name;
-            const lat = parseFloat(item.lat);
-            const lon = parseFloat(item.lon);
+            const title = item.name || (item.display_name || "").split(",")[0];
+            const address = item.display_name || "";
+            const parsedLat = parseFloat(item.lat);
+            const parsedLon = parseFloat(item.lon);
+            const lat = Number.isFinite(parsedLat) ? parsedLat : "";
+            const lon = Number.isFinite(parsedLon) ? parsedLon : "";
 
             html += `
                 <div class="suggestion-item flex items-start gap-2.5 px-4 py-2 hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer transition"
-                    data-lat="${lat}" data-lng="${lon}" data-name="${address}">
+                    data-lat="${lat}" data-lng="${lon}" data-name="${escapeHtml(address)}">
                     <svg class="h-4 w-4 mt-0.5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                     <div class="text-left">
-                        <p class="text-xs font-semibold text-gray-900 dark:text-white line-clamp-1">${title}</p>
-                        <p class="text-[11px] text-gray-500 dark:text-slate-400 line-clamp-1">${address}</p>
+                        <p class="text-xs font-semibold text-gray-900 dark:text-white line-clamp-1">${escapeHtml(title)}</p>
+                        <p class="text-[11px] text-gray-500 dark:text-slate-400 line-clamp-1">${escapeHtml(address)}</p>
                     </div>
                 </div>`;
         });
@@ -293,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
             elem.addEventListener("click", () => {
                 const lat = parseFloat(elem.getAttribute("data-lat"));
                 const lng = parseFloat(elem.getAttribute("data-lng"));
-                const name = elem.getAttribute("data-name");
+                const name = elem.getAttribute("data-name") || "";
 
                 inputLokasi.value = name;
                 suggestionsContainer.classList.add("hidden");
@@ -306,7 +322,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     initMap();
                 }
 
-                if (leafletMap && leafletMarker) {
+                if (
+                    leafletMap &&
+                    leafletMarker &&
+                    Number.isFinite(lat) &&
+                    Number.isFinite(lng)
+                ) {
                     leafletMap.setView([lat, lng], 15);
                     leafletMarker.setLatLng([lat, lng]);
                 }
@@ -321,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const script = document.createElement("script");
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&loading=async`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&loading=async`;
         script.async = true;
         script.defer = true;
         script.onload = () => setupGoogleMaps();
