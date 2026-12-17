@@ -7,7 +7,6 @@
         <form action="{{ route('trip.update', $trip->id) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
-            <input type="hidden" name="status" value="{{ old('status', $trip->status) }}">
             <div>
                 <label for="aktivitas" class="mb-2 block text-sm font-bold text-gray-700 dark:text-slate-200">Nama
                     Trip</label>

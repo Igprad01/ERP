@@ -131,17 +131,19 @@
                     <div class="shrink-0 text-right">
                         <p class="font-semibold text-gray-800 dark:text-white/90">Rp
                             {{ number_format($item->total_cost, 0, ',', '.') }}</p>
-                        <span @class([
-                            'mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                            'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
-                                $item->status?->value === 'Done',
-                            'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
-                                $item->status?->value === 'Pending',
-                            'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
-                                $item->status?->value === 'Batal',
-                            'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400' =>
-                                $item->status?->value === 'Belum Dijalankan',
-                        ])>{{ $item->status?->value ?? '-' }}</span>
+                        @if (! $item->trip_id)
+                            <span @class([
+                                'mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                                'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
+                                    $item->status?->value === 'Done',
+                                'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
+                                    $item->status?->value === 'Pending',
+                                'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
+                                    $item->status?->value === 'Batal',
+                                'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400' =>
+                                    $item->status?->value === 'Belum Dijalankan',
+                            ])>{{ $item->status?->value ?? '-' }}</span>
+                        @endif
                     </div>
                 </div>
             @empty
@@ -184,17 +186,21 @@
                                 {{ $item->trip?->label() ?? '-' }}
                             </td>
                             <td class="px-4 py-3">
-                                <span @class([
-                                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-                                    'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
-                                        $item->status?->value === 'Done',
-                                    'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
-                                        $item->status?->value === 'Pending',
-                                    'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
-                                        $item->status?->value === 'Batal',
-                                    'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' =>
-                                        $item->status?->value === 'Belum Dijalankan',
-                                ])>{{ $item->status?->value ?? '-' }}</span>
+                                @if ($item->trip_id)
+                                    <span class="text-xs text-gray-400 dark:text-gray-500">-</span>
+                                @else
+                                    <span @class([
+                                        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                        'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
+                                            $item->status?->value === 'Done',
+                                        'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
+                                            $item->status?->value === 'Pending',
+                                        'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
+                                            $item->status?->value === 'Batal',
+                                        'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' =>
+                                            $item->status?->value === 'Belum Dijalankan',
+                                    ])>{{ $item->status?->value ?? '-' }}</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-right">Rp {{ number_format($item->total_cost, 0, ',', '.') }}
                             </td>

@@ -6,7 +6,6 @@
 
         <form action="{{ route('trip.store') }}" method="POST" class="space-y-5">
             @csrf
-            <input type="hidden" name="status" value="{{ old('status', 'Belum Dijalankan') }}">
 
             @if ($errors->any())
                 <div class="rounded-xl bg-error-50 px-4 py-3 text-sm text-error-500 dark:bg-error-500/15 dark:text-error-500">

@@ -45,10 +45,10 @@
                         @enderror
                     </div>
 
-                    <div>
+                    <div x-show="!(type === 'expense' && tripId)" x-cloak>
                         <label for="status"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-                        <select name="status" id="status"
+                        <select name="status" id="status" x-ref="status"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             required>
                             @foreach ($statuss as $status)
@@ -99,11 +99,11 @@
                         <label for="category_id_expense"
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Kategori
                             Pengeluaran</label>
-                        <select name="category_id" id="category_id_expense" x-bind:required="type === 'expense'"
+                        <select name="category_id" id="category_id_expense" x-ref="category" x-bind:required="type === 'expense'"
                             x-bind:disabled="type !== 'expense'"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Pilih Kategori</option>
-                            @foreach ($categories as $category)
+                            @foreach ($categories->merge($tripCategories)->unique('id') as $category)
                                 <option value="{{ $category->id }}"
                                     {{ old('category_id') == $category->id ? 'selected' : '' }}>{{ $category->nama }}
                                 </option>
@@ -120,12 +120,13 @@
                             class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Trip
                             (opsional)</label>
                         <select name="trip_id" id="trip_id" x-model="tripId" x-bind:disabled="type !== 'expense'"
-                            x-on:change="const est = $event.target.selectedOptions[0].dataset.estimasi ?? ''; $refs.total_cost.value = est; $refs.total_cost.dispatchEvent(new Event('input'))"
+                            x-on:change="const opt = $event.target.selectedOptions[0]; $refs.total_cost.value = opt.dataset.estimasi ?? ''; $refs.total_cost.dispatchEvent(new Event('input')); $refs.category.value = opt.dataset.category ?? ''"
                             class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                             <option value="">Tanpa trip</option>
                             @foreach ($trips as $trip)
                                 <option value="{{ $trip->id }}"
                                     data-estimasi="{{ $trip->estimasi_anggaran !== null ? (float) $trip->estimasi_anggaran : '' }}"
+                                    data-category="{{ $trip->category_id ?? '' }}"
                                     {{ old('trip_id') == $trip->id ? 'selected' : '' }}>
                                     #{{ $trip->id }} — {{ $trip->lokasi ?? '-' }}
                                     ({{ $trip->tanggal_mulai?->format('d M Y') ?? '-' }})

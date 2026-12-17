@@ -19,12 +19,7 @@
             </div>
         @endif
 
-        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-                <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Status</p>
-                <p class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                    {{ $finansial->status?->value ?? '-' }}</p>
-            </div>
+        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                 <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Trip</p>
                 @if ($finansial->trip)
@@ -63,6 +58,9 @@
             x-data="{
                 nominal: @js(
     $activities->mapWithKeys(function ($a) use ($alokasi) {
+        if ($a->status !== \App\Enums\Enums\Status::Done->value) {
+            return [(string) $a->id => '0'];
+        }
         $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
         $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
         return [(string) $a->id => number_format($num, 0, '', ',')];
@@ -99,6 +97,7 @@
                             <th class="px-4 py-3 w-8">No</th>
                             <th class="px-4 py-3">Aktivitas</th>
                             <th class="px-4 py-3">Trip</th>
+                            <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 w-48 text-right">Nominal (Rp)</th>
                         </tr>
                     </thead>
@@ -109,22 +108,48 @@
                                 <td class="px-4 py-2" data-label="Aktivitas">{{ $activity->nama_aktivitas }}</td>
                                 <td class="px-4 py-2" data-label="Trip">#{{ $activity->trip->id }} —
                                     {{ $activity->trip->lokasi ?? '-' }}</td>
+                                <td class="px-4 py-2" data-label="Status">
+                                    <span @class([
+                                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                                        'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
+                                            $activity->status === 'Done',
+                                        'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
+                                            $activity->status === 'Pending',
+                                        'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
+                                            $activity->status === 'Batal',
+                                        'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400' => in_array(
+                                            $activity->status,
+                                            ['Belum Dijalankan', 'Masih dijalankan', null],
+                                            true),
+                                    ])>{{ $activity->status ?? '-' }}</span>
+                                </td>
+                                @php
+                                    $isDone = $activity->status === \App\Enums\Enums\Status::Done->value;
+                                @endphp
                                 <td class="px-4 py-2" data-label="Nominal (Rp)">
-                                    <input type="text" inputmode="numeric" name="nominal[{{ $activity->id }}]"
-                                        x-model="nominal[{{ $activity->id }}]"
-                                        oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-                                        placeholder="0"
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                                    <button type="button" x-on:click="alokasiSisa('{{ $activity->id }}')"
-                                        x-show="sisa > 0" x-cloak
-                                        class="mt-1 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">
-                                        Alokasikan sisa estimasi
-                                    </button>
+                                    @if ($isDone)
+                                        <input type="text" inputmode="numeric" name="nominal[{{ $activity->id }}]"
+                                            x-model="nominal[{{ $activity->id }}]"
+                                            oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                                            placeholder="0"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-right text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                                        <button type="button" x-on:click="alokasiSisa('{{ $activity->id }}')"
+                                            x-show="sisa > 0" x-cloak
+                                            class="mt-1 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">
+                                            Alokasikan sisa estimasi
+                                        </button>
+                                    @else
+                                        <input type="text" value="0" disabled
+                                            class="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-right text-sm text-gray-400 dark:border-slate-800 dark:bg-slate-800/60 dark:text-gray-500">
+                                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                                            Hanya aktivitas Done yang masuk pengeluaran
+                                        </p>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-4 py-8 text-center text-gray-400">
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-400">
                                     {{ $trip ? 'Trip ini belum punya aktivitas' : 'Pilih trip dulu untuk menampilkan aktivitas' }}
                                 </td>
                             </tr>
