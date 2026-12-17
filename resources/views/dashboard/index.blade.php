@@ -17,7 +17,7 @@
             <p class="mt-2 text-lg font-bold text-white dark:text-red-400">Rp
                 {{ number_format($summary['expense'], 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-500 bg-gray-500 p-4 dark:border-gray-700">
+        <div class="rounded-xl border border-gray-500 bg-black-500 p-4 dark:border-gray-700">
             <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Selisih Bulan Ini</p>
             <p class="mt-2 text-lg font-bold text-gray-900 dark:text-white">Rp
                 {{ number_format($summary['balance'], 0, ',', '.') }}</p>
