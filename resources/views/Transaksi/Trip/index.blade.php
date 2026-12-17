@@ -14,7 +14,22 @@
                 <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="truncate font-medium text-gray-900 dark:text-white">{{ $item->aktivitas }}</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="truncate font-medium text-gray-900 dark:text-white">{{ $item->aktivitas }}</p>
+                                <span @class([
+                                    'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                                    'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
+                                        $item->status?->value === 'Done',
+                                    'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
+                                        $item->status?->value === 'Pending',
+                                    'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
+                                        $item->status?->value === 'Batal',
+                                    'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400' =>
+                                        $item->status?->value === 'Belum Dijalankan',
+                                    'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-500' =>
+                                        $item->status?->value === 'Masih dijalankan',
+                                ])>{{ $item->status?->value ?? '-' }}</span>
+                            </div>
                             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                                 {{ $item->tanggal_mulai->format('d M Y') }} &ndash;
                                 {{ $item->tanggal_akhir->format('d M Y') }}
@@ -87,6 +102,7 @@
                         <th scope="col" class="px-6 py-3">Tanggal Berakhir</th>
                         <th scope="col" class="px-6 py-3"> Aktivitas</th>
                         <th scope="col" class="px-6 py-3">Lokasi</th>
+                        <th scope="col" class="px-6 py-3">Status</th>
                         <th scope="col" class="px-6 py-3 text-right">Estimasi</th>
                         <th scope="col" class="px-6 py-3 text-right">Realisasi</th>
                         <th scope="col" class="px-6 py-3 text-right">Sisa</th>
@@ -101,6 +117,21 @@
                             <td class="px-6 py-3">{{ $item->tanggal_akhir->format('l, d F Y') }}</td>
                             <td class="px-6 py-3">{{ $item->aktivitas }}</td>
                             <td class="px-6 py-3">{{ $item->lokasi }}</td>
+                            <td class="px-6 py-3">
+                                <span @class([
+                                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                    'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500' =>
+                                        $item->status?->value === 'Done',
+                                    'bg-warning-50 text-warning-500 dark:bg-warning-500/15 dark:text-warning-500' =>
+                                        $item->status?->value === 'Pending',
+                                    'bg-error-50 text-error-500 dark:bg-error-500/15 dark:text-error-500' =>
+                                        $item->status?->value === 'Batal',
+                                    'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400' =>
+                                        $item->status?->value === 'Belum Dijalankan',
+                                    'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-500' =>
+                                        $item->status?->value === 'Masih dijalankan',
+                                ])>{{ $item->status?->value ?? '-' }}</span>
+                            </td>
                             <td class="px-6 py-3 text-right">
                                 {{ $item->estimasi_anggaran !== null ? 'Rp ' . number_format($item->estimasi_anggaran, 0, ',', '.') : '-' }}
                             </td>

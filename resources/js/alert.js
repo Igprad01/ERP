@@ -163,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const form = e.target;
         if (
             form?.tagName !== "FORM" ||
+            form.method.toLowerCase() === "get" ||
             form.dataset.confirmed === "true" ||
             form.hasAttribute("data-no-confirm")
         )

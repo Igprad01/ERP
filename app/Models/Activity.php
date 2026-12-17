@@ -39,7 +39,7 @@ class Activity extends Model
     {
         return [
             'activityCosts as biaya' => fn ($q) => $q
-                ->whereHas('activity', fn ($a) => $a->where('status', Status::Done->value))
+                ->whereHas('activity', fn ($a) => $a->whereIn('status', Finansial::statusBisaDiinput()))
                 ->whereHas('finansial', fn ($f) => $f->where('status', Status::Done->value)),
         ];
     }
@@ -101,7 +101,7 @@ class Activity extends Model
         $base = static::query()->laporan($filter, $userId);
 
         $biaya = (float) (clone $base)
-            ->where('table_activities.status', Status::Done->value)
+            ->whereIn('table_activities.status', Finansial::statusBisaDiinput())
             ->join('activity_costs', 'activity_costs.activity_id', '=', 'table_activities.id')
             ->join('finansials', 'finansials.id', '=', 'activity_costs.finansial_id')
             ->where('finansials.status', Status::Done->value)

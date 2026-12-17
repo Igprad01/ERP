@@ -49,10 +49,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Tombol GPS / Lokasi Saat Ini
+    const showLocationError = (message) => {
+        if (window.Alert?.error) {
+            window.Alert.error(message);
+        } else {
+            alert(message);
+        }
+    };
+
     if (btnCurrentLocation) {
         btnCurrentLocation.addEventListener("click", () => {
             if (!navigator.geolocation) {
-                alert("Geolocation tidak didukung oleh browser Anda.");
+                showLocationError(
+                    "Geolocation tidak didukung oleh browser Anda.",
+                );
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                showLocationError(
+                    "Lokasi hanya bisa diambil lewat HTTPS atau localhost.",
+                );
                 return;
             }
 
@@ -75,11 +92,17 @@ document.addEventListener("DOMContentLoaded", () => {
                         "opacity-50",
                         "pointer-events-none",
                     );
-                    alert(
-                        "Gagal mendapatkan lokasi saat ini: " + error.message,
+                    const messages = {
+                        1: "Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser.",
+                        2: "Lokasi tidak tersedia. Pastikan layanan lokasi/GPS aktif.",
+                        3: "Waktu mengambil lokasi habis. Coba lagi.",
+                    };
+                    showLocationError(
+                        messages[error.code] ??
+                            "Gagal mendapatkan lokasi saat ini.",
                     );
                 },
-                { enableHighAccuracy: true },
+                { enableHighAccuracy: true, timeout: 10000 },
             );
         });
     }

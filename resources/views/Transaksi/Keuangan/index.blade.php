@@ -153,8 +153,7 @@
                                 aria-label="Edit {{ $item->reference_number }}">
                                 <x-heroicon-o-pencil-square class="h-5 w-5" />
                             </a>
-                            <form action="{{ route('finansial.destroy', $item->id) }}" method="POST"
-                                onsubmit="return confirm('Hapus transaksi ini?')">
+                            <form action="{{ route('finansial.destroy', $item->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="cursor-pointer p-2 text-error-500 hover:text-error-600"
@@ -223,8 +222,7 @@
                                         aria-label="Edit {{ $item->reference_number }}">
                                         <x-heroicon-o-pencil-square class="h-4 w-4" />
                                     </a>
-                                    <form action="{{ route('finansial.destroy', $item->id) }}" method="POST"
-                                        onsubmit="return confirm('Hapus transaksi ini?')">
+                                    <form action="{{ route('finansial.destroy', $item->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

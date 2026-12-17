@@ -170,11 +170,11 @@
                                 </select>
                             </td>
                             <td class="px-4 py-2" data-label="Status">
-                                <select name="status[]" data-default="{{ $trip->status }}"
+                                <select name="status[]" data-default="{{ $trip->status?->value }}"
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                                     @foreach ($status as $s)
                                         <option value="{{ $s }}"
-                                            {{ $s == $trip->status ? 'selected' : '' }}>{{ $s }}</option>
+                                            {{ $s == $trip->status?->value ? 'selected' : '' }}>{{ $s }}</option>
                                     @endforeach
                                 </select>
                             </td>

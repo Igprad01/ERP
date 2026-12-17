@@ -133,6 +133,9 @@
                                 </option>
                             @endforeach
                         </select>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                            Satu trip hanya bisa dipakai untuk satu transaksi keuangan. Trip yang sudah tercatat tidak muncul di daftar.
+                        </p>
                         @error('trip_id')
                             <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                         @enderror

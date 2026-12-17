@@ -210,14 +210,19 @@ class Finansial extends Model
         });
     }
 
+    public static function statusBisaDiinput(): array
+    {
+        return [Status::Done->value, Status::masihDijalankan->value];
+    }
+
     public static function saveBreakdown(self $finansial, array $nominal): void
     {
         DB::transaction(function () use ($finansial, $nominal) {
-            $doneActivityIds = $finansial->trip_id
+            $allowedActivityIds = $finansial->trip_id
                 ? Activity::where('trip_id', $finansial->trip_id)
-                    ->where('status', Status::Done->value)
-                    ->pluck('id')
-                    ->all()
+                ->whereIn('status', static::statusBisaDiinput())
+                ->pluck('id')
+                ->all()
                 : [];
 
             $validNominals = [];
@@ -227,7 +232,7 @@ class Finansial extends Model
                 $activityId = (int) $activityId;
                 $amount = (float) $value;
 
-                if ($amount <= 0 || ! in_array($activityId, $doneActivityIds, true)) {
+                if ($amount <= 0 || ! in_array($activityId, $allowedActivityIds, true)) {
                     continue;
                 }
 
@@ -254,15 +259,15 @@ class Finansial extends Model
     public static function syncAfterActivityStatusChange(int $tripId): void
     {
         DB::transaction(function () use ($tripId) {
-            $nonDoneIds = Activity::where('trip_id', $tripId)
-                ->where('status', '!=', Status::Done->value)
+            $nonAllowedIds = Activity::where('trip_id', $tripId)
+                ->whereNotIn('status', static::statusBisaDiinput())
                 ->pluck('id');
 
-            if ($nonDoneIds->isEmpty()) {
+            if ($nonAllowedIds->isEmpty()) {
                 return;
             }
 
-            $affectedFinansialIds = ActivityCost::whereIn('activity_id', $nonDoneIds)
+            $affectedFinansialIds = ActivityCost::whereIn('activity_id', $nonAllowedIds)
                 ->pluck('finansial_id')
                 ->unique();
 
@@ -270,7 +275,7 @@ class Finansial extends Model
                 return;
             }
 
-            ActivityCost::whereIn('activity_id', $nonDoneIds)->delete();
+            ActivityCost::whereIn('activity_id', $nonAllowedIds)->delete();
 
             $finansials = self::whereIn('id', $affectedFinansialIds)->lockForUpdate()->get();
 
@@ -304,8 +309,8 @@ class Finansial extends Model
     {
         return static::query()
             ->where('user_id', $userId)
-            ->when(! empty($filter['transaksi_type']), fn ($q) => $q->where('transaksi_type', $filter['transaksi_type']))
-            ->when(! empty($filter['trip_id']), fn ($q) => $q->where('trip_id', $filter['trip_id']))
+            ->when(! empty($filter['transaksi_type']), fn($q) => $q->where('transaksi_type', $filter['transaksi_type']))
+            ->when(! empty($filter['trip_id']), fn($q) => $q->where('trip_id', $filter['trip_id']))
             ->filterPeriode($filter, 'transaksi_date');
     }
 

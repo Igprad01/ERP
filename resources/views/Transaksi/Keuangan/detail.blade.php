@@ -55,35 +55,7 @@
 
         <form method="POST"
             action="{{ route('finansial.breakdown', $finansial->id) }}{{ !$finansial->trip_id && $trip ? '?trip_id=' . $trip->id : '' }}"
-            x-data="{
-                nominal: @js(
-    $activities->mapWithKeys(function ($a) use ($alokasi) {
-        if ($a->status !== \App\Enums\Enums\Status::Done->value) {
-            return [(string) $a->id => '0'];
-        }
-        $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
-        $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
-        return [(string) $a->id => number_format($num, 0, '', ',')];
-    }),
-),
-                get total() {
-                    return Object.values(this.nominal).reduce((sum, v) => sum + (parseFloat(String(v).replace(/\D/g, '')) || 0), 0);
-                },
-                get sisa() {
-                    return Math.max(0, {{ (float) $estimasiTrip }} - {{ (float) $realisasiLain }} - this.total);
-                },
-                alokasiSisa(id) {
-                    if (this.sisa <= 0) {
-                        return;
-                    }
-
-                    const current = parseFloat(String(this.nominal[id] ?? '0').replace(/\D/g, '')) || 0;
-                    this.nominal[id] = String(current + this.sisa).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-                },
-                formatRupiah(value) {
-                    return 'Rp ' + (value || 0).toLocaleString('id-ID');
-                }
-            }">
+            x-data="rincianKeuangan(@js($nominalAwal), {{ (float) $estimasiTrip }}, {{ (float) $realisasiLain }})">
             @csrf
             @method('PUT')
             @if (!$finansial->trip_id)
@@ -124,10 +96,10 @@
                                     ])>{{ $activity->status ?? '-' }}</span>
                                 </td>
                                 @php
-                                    $isDone = $activity->status === \App\Enums\Enums\Status::Done->value;
+                                    $bisaDiinput = in_array($activity->status, $statusBisaDiinput, true);
                                 @endphp
                                 <td class="px-4 py-2" data-label="Nominal (Rp)">
-                                    @if ($isDone)
+                                    @if ($bisaDiinput)
                                         <input type="text" inputmode="numeric" name="nominal[{{ $activity->id }}]"
                                             x-model="nominal[{{ $activity->id }}]"
                                             oninput="this.value = this.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
@@ -142,7 +114,7 @@
                                         <input type="text" value="0" disabled
                                             class="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-right text-sm text-gray-400 dark:border-slate-800 dark:bg-slate-800/60 dark:text-gray-500">
                                         <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                                            Hanya aktivitas Done yang masuk pengeluaran
+                                            Hanya aktivitas Done &amp; Masih dijalankan yang masuk pengeluaran
                                         </p>
                                     @endif
                                 </td>

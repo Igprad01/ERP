@@ -28,8 +28,7 @@
                             class="p-2 text-warning-500 hover:text-warning-600" aria-label="Edit {{ $role->name }}">
                             <x-heroicon-o-pencil-square class="h-5 w-5" />
                         </a>
-                        <form action="{{ route('role.destroy', $role->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus role ini?')">
+                        <form action="{{ route('role.destroy', $role->id) }}" method="POST">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="cursor-pointer p-2 text-error-500 hover:text-error-600"
@@ -74,8 +73,7 @@
                                         aria-label="Edit {{ $role->name }}">
                                         <x-heroicon-o-pencil-square class="h-4 w-4" />
                                     </a>
-                                    <form action="{{ route('role.destroy', $role->id) }}" method="POST"
-                                        onsubmit="return confirm('Hapus role ini?')">
+                                    <form action="{{ route('role.destroy', $role->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

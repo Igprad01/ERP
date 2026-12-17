@@ -33,8 +33,7 @@
                             <x-heroicon-o-pencil-square class="h-5 w-5" />
                         </a>
                         @if ($item->id !== auth()->id())
-                            <form action="{{ route('akun.destroy', $item->id) }}" method="POST"
-                                onsubmit="return confirm('Hapus akun ini?')">
+                            <form action="{{ route('akun.destroy', $item->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="cursor-pointer p-2 text-error-500 hover:text-error-600"
@@ -83,8 +82,7 @@
                                         <x-heroicon-o-pencil-square class="h-4 w-4" />
                                     </a>
                                     @if ($item->id !== auth()->id())
-                                        <form action="{{ route('akun.destroy', $item->id) }}" method="POST"
-                                            onsubmit="return confirm('Hapus akun ini?')">
+                                        <form action="{{ route('akun.destroy', $item->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"

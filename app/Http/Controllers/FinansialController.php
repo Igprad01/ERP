@@ -58,7 +58,12 @@ class FinansialController extends Controller
                 ->with('warning', 'Isi saldo awal sebelum mencatat transaksi.');
         }
 
-        Finansial::add($request->validated(), $request->user()->id);
+        $finansial = Finansial::add($request->validated(), $request->user()->id);
+
+        if ($finansial->transaksi_type === TransaksiType::EXPENSE && $finansial->trip_id) {
+            return redirect()->route('finansial.detail', $finansial->id)
+                ->with('success', 'Transaksi berhasil ditambahkan. Atur rincian aktivitas di bawah.');
+        }
 
         return redirect()->route('finansial')
             ->with('success', 'Transaksi berhasil ditambahkan');
@@ -94,6 +99,18 @@ class FinansialController extends Controller
 
         $activities = $trip ? $trip->activities()->with('trip')->get() : collect();
         $alokasi = $finansial->activityCosts()->pluck('nominal', 'activity_id');
+        $statusBisaDiinput = Finansial::statusBisaDiinput();
+
+        $nominalAwal = $activities->mapWithKeys(function ($a) use ($alokasi, $statusBisaDiinput) {
+            if (! in_array($a->status, $statusBisaDiinput, true)) {
+                return [(string) $a->id => '0'];
+            }
+
+            $value = old('nominal.' . $a->id, $alokasi[$a->id] ?? null);
+            $num = $value !== null ? (float) str_replace(',', '', (string) $value) : 0;
+
+            return [(string) $a->id => number_format($num, 0, '', ',')];
+        });
 
         $estimasiTrip = $trip?->estimasi_anggaran !== null ? (float) $trip->estimasi_anggaran : null;
         $realisasiLain = $trip
@@ -104,7 +121,7 @@ class FinansialController extends Controller
                 ->sum('total_cost')
             : 0.0;
 
-        return view('Transaksi.Keuangan.detail', compact('finansial', 'trips', 'trip', 'activities', 'alokasi', 'estimasiTrip', 'realisasiLain'));
+        return view('Transaksi.Keuangan.detail', compact('finansial', 'trips', 'trip', 'activities', 'alokasi', 'estimasiTrip', 'realisasiLain', 'statusBisaDiinput', 'nominalAwal'));
     }
 
     public function saveBreakdown(FinansialRequest $request, $id)

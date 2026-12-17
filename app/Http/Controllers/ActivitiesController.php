@@ -27,7 +27,7 @@ class ActivitiesController extends Controller
         Activity::add($request->validated());
 
         return redirect()
-            ->route('trip')
-            ->with('success', 'berhasil ditambahkan');
+            ->route('daily_activity.create', $request->validated()['trip_id'])
+            ->with('success', 'Aktivitas berhasil disimpan');
     }
 }
