@@ -66,8 +66,10 @@ class FinansialController extends Controller
 
     public function edit(Request $request, $id)
     {
-        return view('Transaksi.Keuangan.edit', array_merge(Finansial::formData($request->user()->id), [
-            'finansial' => $request->user()->finansials()->findOrFail($id),
+        $finansial = $request->user()->finansials()->findOrFail($id);
+
+        return view('Transaksi.Keuangan.edit', array_merge(Finansial::formData($request->user()->id, $finansial->id), [
+            'finansial' => $finansial,
         ]));
     }
 
@@ -85,7 +87,9 @@ class FinansialController extends Controller
 
         abort_unless($finansial->transaksi_type?->value === 'expense', 404);
 
-        $trips = $finansial->trip_id ? collect() : Trip::options($request->user()->id);
+        $trips = $finansial->trip_id
+            ? collect()
+            : Trip::availableForFinansial($request->user()->id, $finansial->id);
         $trip = $finansial->trip ?? $trips->firstWhere('id', (int) $request->query('trip_id'));
 
         $activities = $trip ? $trip->activities()->with('trip')->get() : collect();

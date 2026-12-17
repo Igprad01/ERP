@@ -29,7 +29,7 @@ class LaporanKeuanganController extends Controller
                 $item->transaksi_type?->value,
                 $item->category?->nama,
                 $item->trip?->label() ?? '-',
-                $item->status?->value,
+                $item->trip_id ? '-' : $item->status?->value,
                 (float) $item->total_cost,
                 $item->catatan,
             ]);

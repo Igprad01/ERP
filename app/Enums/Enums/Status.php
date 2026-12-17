@@ -15,4 +15,9 @@ enum Status: string
     {
         return array_map(fn($status) => $status->value, self::cases());
     }
+
+    public static function transaksi(): array
+    {
+        return [self::Done->value, self::Pending->value, self::Batal->value];
+    }
 }

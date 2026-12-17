@@ -39,6 +39,7 @@ class Activity extends Model
     {
         return [
             'activityCosts as biaya' => fn ($q) => $q
+                ->whereHas('activity', fn ($a) => $a->where('status', Status::Done->value))
                 ->whereHas('finansial', fn ($f) => $f->where('status', Status::Done->value)),
         ];
     }
@@ -75,6 +76,9 @@ class Activity extends Model
                 self::create($attributes);
             }
         }
+
+        Trip::find($data['trip_id'])?->syncStatus();
+        Finansial::syncAfterActivityStatusChange((int) $data['trip_id']);
     }
 
     public function scopeLaporan(Builder $query, array $filter, int $userId): Builder
@@ -97,6 +101,7 @@ class Activity extends Model
         $base = static::query()->laporan($filter, $userId);
 
         $biaya = (float) (clone $base)
+            ->where('table_activities.status', Status::Done->value)
             ->join('activity_costs', 'activity_costs.activity_id', '=', 'table_activities.id')
             ->join('finansials', 'finansials.id', '=', 'activity_costs.finansial_id')
             ->where('finansials.status', Status::Done->value)

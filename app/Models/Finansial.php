@@ -27,9 +27,7 @@ class Finansial extends Model
         'transaksi_type',
         'user_id',
         'category_id',
-        'goal_id',
         'periode',
-        'debt_id',
         'status',
         'mekanisme_pembayaran',
         'total_cost',
@@ -75,19 +73,9 @@ class Finansial extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function goal(): BelongsTo
-    {
-        return $this->belongsTo(Goal::class);
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function debt(): BelongsTo
-    {
-        return $this->belongsTo(Debt::class);
     }
 
     public function activityCosts(): HasMany
@@ -179,7 +167,8 @@ class Finansial extends Model
     public static function add(array $array, int $userId)
     {
         return DB::transaction(function () use ($array, $userId): self {
-            $finansial = self::create(array_merge($array, ['user_id' => $userId]));
+            $data = static::normalizeTripStatus($array);
+            $finansial = self::create(array_merge($data, ['user_id' => $userId]));
             $finansial->applySaldo(1);
 
             return $finansial;
@@ -191,11 +180,24 @@ class Finansial extends Model
         return DB::transaction(function () use ($array, $id, $userId) {
             $finansial = self::where('user_id', $userId)->findOrFail($id);
             $finansial->applySaldo(-1);
-            $finansial->update($array);
+            $finansial->update(static::normalizeTripStatus($array));
             $finansial->applySaldo(1);
 
             return $finansial;
         });
+    }
+
+    private static function normalizeTripStatus(array $array): array
+    {
+        if (($array['transaksi_type'] ?? null) === TransaksiType::INCOME->value) {
+            $array['trip_id'] = null;
+        }
+
+        if (($array['transaksi_type'] ?? null) === TransaksiType::EXPENSE->value && ! empty($array['trip_id'])) {
+            $array['status'] = Status::Done->value;
+        }
+
+        return $array;
     }
 
     public static function remove(string $id, int $userId)
@@ -211,50 +213,90 @@ class Finansial extends Model
     public static function saveBreakdown(self $finansial, array $nominal): void
     {
         DB::transaction(function () use ($finansial, $nominal) {
+            $doneActivityIds = $finansial->trip_id
+                ? Activity::where('trip_id', $finansial->trip_id)
+                    ->where('status', Status::Done->value)
+                    ->pluck('id')
+                    ->all()
+                : [];
+
+            $validNominals = [];
             $total = 0.0;
 
             foreach ($nominal as $activityId => $value) {
-                $value = (float) $value;
+                $activityId = (int) $activityId;
+                $amount = (float) $value;
 
-                if ($value <= 0) {
+                if ($amount <= 0 || ! in_array($activityId, $doneActivityIds, true)) {
                     continue;
                 }
 
-                $total += $value;
+                $validNominals[$activityId] = $amount;
+                $total += $amount;
             }
 
             $selisih = $total - (float) $finansial->total_cost;
 
             $finansial->activityCosts()->delete();
 
-            foreach ($nominal as $activityId => $value) {
-                $value = (float) $value;
-
-                if ($value <= 0) {
-                    continue;
-                }
-
+            foreach ($validNominals as $activityId => $amount) {
                 $finansial->activityCosts()->create([
                     'activity_id' => $activityId,
-                    'nominal' => $value,
+                    'nominal' => $amount,
                 ]);
             }
 
-            if ($total > 0) {
-                $finansial->update(['total_cost' => $total]);
-            }
-
+            $finansial->update(['total_cost' => $total]);
             $finansial->applySaldoDelta($selisih);
         });
     }
 
-    public static function formData(int $userId): array
+    public static function syncAfterActivityStatusChange(int $tripId): void
     {
+        DB::transaction(function () use ($tripId) {
+            $nonDoneIds = Activity::where('trip_id', $tripId)
+                ->where('status', '!=', Status::Done->value)
+                ->pluck('id');
+
+            if ($nonDoneIds->isEmpty()) {
+                return;
+            }
+
+            $affectedFinansialIds = ActivityCost::whereIn('activity_id', $nonDoneIds)
+                ->pluck('finansial_id')
+                ->unique();
+
+            if ($affectedFinansialIds->isEmpty()) {
+                return;
+            }
+
+            ActivityCost::whereIn('activity_id', $nonDoneIds)->delete();
+
+            $finansials = self::whereIn('id', $affectedFinansialIds)->lockForUpdate()->get();
+
+            foreach ($finansials as $finansial) {
+                $total = (float) $finansial->activityCosts()->sum('nominal');
+                $selisih = $total - (float) $finansial->total_cost;
+
+                $finansial->update(['total_cost' => $total]);
+                $finansial->applySaldoDelta($selisih);
+            }
+        });
+    }
+
+    public static function formData(int $userId, ?int $exceptFinansialId = null): array
+    {
+        $tripCategoryIds = Trip::where('user_id', $userId)->pluck('category_id');
+
         return [
             'categories' => Category::select('id', 'nama')->tipe('finansial')->orderBy('nama')->get(),
-            'trips' => Trip::options($userId),
+            'tripCategories' => Category::select('id', 'nama')
+                ->whereIn('id', $tripCategoryIds)
+                ->orderBy('nama')
+                ->get(),
+            'trips' => Trip::availableForFinansial($userId, $exceptFinansialId),
             'transaksiTypes' => [TransaksiType::INCOME, TransaksiType::EXPENSE],
-            'statuss' => Status::status(),
+            'statuss' => Status::transaksi(),
         ];
     }
 

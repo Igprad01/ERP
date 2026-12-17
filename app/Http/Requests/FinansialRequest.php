@@ -51,6 +51,9 @@ class FinansialRequest extends FormRequest
                 'trip_id' => [
                     'nullable',
                     Rule::exists('table_trip', 'id')->where('user_id', $this->user()->id),
+                    Rule::unique('finansials', 'trip_id')
+                        ->whereNull('deleted_at')
+                        ->ignore($this->route('id')),
                 ],
                 'nominal' => ['nullable', 'array'],
                 'nominal.*' => ['nullable', 'numeric', 'min:0'],
@@ -67,14 +70,21 @@ class FinansialRequest extends FormRequest
             'trip_id' => [
                 'nullable',
                 Rule::exists('table_trip', 'id')->where('user_id', $this->user()->id),
+                Rule::unique('finansials', 'trip_id')
+                    ->whereNull('deleted_at')
+                    ->ignore($this->route('id')),
             ],
             'category_id' => [
                 'required',
                 Rule::exists('table_category', 'id')
-                    ->where(fn ($query) => $query->where('tipe', 'finansial')->orWhereNull('tipe')),
+                    ->where(fn ($query) => $query->where('tipe', 'finansial')->orWhere('tipe', 'trip')->orWhereNull('tipe')),
             ],
             'total_cost' => 'required|numeric|gte:0',
-            'status' => ['required', Rule::in(Status::status())],
+            'status' => [
+                Rule::requiredIf(fn () => ! ($this->input('transaksi_type') === 'expense' && $this->filled('trip_id'))),
+                'nullable',
+                Rule::in(Status::transaksi()),
+            ],
             'catatan' => 'nullable|string',
         ];
     }
@@ -156,6 +166,7 @@ class FinansialRequest extends FormRequest
         if ($this->routeIs('finansial.breakdown')) {
             return [
                 'trip_id.exists' => 'Trip tidak valid',
+                'trip_id.unique' => 'Trip ini sudah tercatat di keuangan',
                 'nominal.required' => 'Rincian nominal wajib diisi',
                 'nominal.*.numeric' => 'Nominal harus berupa angka',
                 'nominal.*.min' => 'Nominal tidak boleh negatif',
@@ -175,6 +186,7 @@ class FinansialRequest extends FormRequest
             'transaksi_type.required' => 'Tipe transaksi wajib dipilih',
             'transaksi_type.in' => 'Tipe transaksi tidak valid',
             'trip_id.exists' => 'Trip tidak valid',
+            'trip_id.unique' => 'Trip ini sudah tercatat di keuangan',
             'total_cost.required' => 'Nominal wajib diisi',
             'total_cost.numeric' => 'Nominal harus berupa angka',
             'total_cost.gte' => 'Nominal tidak boleh negatif',
