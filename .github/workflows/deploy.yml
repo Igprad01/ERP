@@ -1,0 +1,87 @@
+  name: Deploy ERP to cPanel
+
+# Jalan otomatis setiap ada push ke branch Master
+on:
+  push:
+    branches:
+      - Master
+
+permissions:
+  contents: read
+
+# Cegah dua deploy jalan bersamaan
+concurrency:
+  group: deploy-erp-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Ambil kode terbaru dari repo
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Pasang PHP 8.4 & vendor (wajib karena app.css mengimpor CSS dari livewire/flux)
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install Composer dependencies for asset build
+        run: composer install --no-dev --no-scripts --prefer-dist
+
+      # 3. Pasang Node.js 22 & compile aset Vite/Tailwind menjadi public/build/
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build frontend assets
+        run: npm ci && npm run build
+
+      # 4. Masuk ke cPanel via SSH, tarik kode, kirim aset via tar, lalu refresh cache
+      - name: Deploy to cPanel via SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          REPO_PATH: ${{ secrets.REPO_PATH }}
+          WEB_PATH: ${{ secrets.WEB_PATH }}
+        run: |
+          set -euo pipefail
+          test -n "$REPO_PATH" && test -n "$WEB_PATH"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          trap 'rm -f ~/.ssh/id_deploy' EXIT
+          ssh-keyscan -H -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          # Tarik perubahan kode terbaru di folder repo server
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "mkdir -p '$WEB_PATH/build' && cd '$REPO_PATH' && git pull --ff-only origin Master"
+
+          # Kirim isi folder public/build/ ke web root menggunakan tar (pengganti rsync)
+          tar -czf - -C public/build . | ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "rm -rf -- '$WEB_PATH/build/'* && tar -xzf - --no-same-owner --no-overwrite-dir -C '$WEB_PATH/build'"
+
+          # Kirim file statis lain di public/ tanpa menimpa index.php & .htaccess server
+          tar -czf - \
+            --exclude='./index.php' \
+            --exclude='./.htaccess' \
+            --exclude='./.user.ini' \
+            --exclude='./php.ini' \
+            --exclude='./.well-known' \
+            --exclude='./cgi-bin' \
+            --exclude='./build' \
+            --exclude='./storage' \
+            --exclude='./hot' \
+            -C public . | ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+              "tar -xzf - --no-same-owner --no-overwrite-dir -C '$WEB_PATH'"
+
+          # Refresh cache config, events, routes, dan views Laravel
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "cd '$REPO_PATH' && php artisan optimize"
