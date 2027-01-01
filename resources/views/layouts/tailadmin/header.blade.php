@@ -30,7 +30,7 @@
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 xl:hidden">
                 <span
                     class="flex size-8 items-center justify-center rounded-lg bg-brand-500 text-base font-bold text-white">P</span>
-                <span class="text-lg font-semibold text-gray-900 dark:text-white">PERP</span>
+                <span class="text-lg font-semibold text-gray-900 dark:text-white">PMS</span>
             </a>
 
             <div class="hidden xl:block">

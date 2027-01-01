@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ filled($title ?? null) ? $title . ' - ' . config('app.name', 'PERP') : config('app.name', 'PERP') }}
+    <title>{{ filled($title ?? null) ? $title . ' - ' . config('app.name', 'PMS') : config('app.name', 'Personal Management System') }}
     </title>
     <link rel="icon" href="/favicon.ico" sizes="any">
     @fonts
@@ -40,7 +40,7 @@
 
             <footer class="print:hidden px-4 pb-6 md:px-6">
                 <p class="text-center text-sm text-gray-400 dark:text-gray-500">
-                    {{ config('app.name', 'PERP') }} &copy; {{ date('Y') }} — Template TailAdmin, fitur menyusul.
+                    {{ config('app.name', 'PMS') }} &copy; {{ date('Y') }} — 2026 - PMS.
                 </p>
             </footer>
         </div>
