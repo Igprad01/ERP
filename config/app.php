@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'PERP'),
+    'name' => env('APP_NAME', 'Personal Management System'),
 
     /*
     |--------------------------------------------------------------------------

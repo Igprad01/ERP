@@ -106,37 +106,12 @@
                     @csrf
                     @method('PUT')
 
-                    <div>
-                        <label for="current_password"
-                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Password
-                            Saat Ini</label>
-                        <input type="password" name="current_password" id="current_password"
-                            autocomplete="current-password" required
-                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
-                        @error('current_password')
-                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <x-password-input name="current_password" label="Password Saat Ini"
+                        autocomplete="current-password" required />
 
-                    <div>
-                        <label for="password"
-                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Password
-                            Baru</label>
-                        <input type="password" name="password" id="password" autocomplete="new-password" required
-                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
-                        @error('password')
-                            <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <x-password-input name="password" label="Password Baru" required />
 
-                    <div>
-                        <label for="password_confirmation"
-                            class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Konfirmasi
-                            Password Baru</label>
-                        <input type="password" name="password_confirmation" id="password_confirmation"
-                            autocomplete="new-password" required
-                            class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
-                    </div>
+                    <x-password-input name="password_confirmation" label="Konfirmasi Password Baru" required />
 
                     <div
                         class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end dark:border-gray-800">
